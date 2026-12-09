@@ -1,3 +1,26 @@
+**STACK TECHNIQUE :**
+FRONTEND :
+  React 19 :
+    Utilisé pour construire l'interface utilisateur.
+  Zustand :
+    Utilisé pour le state management global.
+  TailwindCSS 4 :
+    Utilisé pour le styling de l'interface.
+  Lucide React :
+    Bibliothèque d'icônes.
+DESKTOP :
+  Electron 41 :
+    Permet de transformer l'application web en application desktop Windows.
+BACKEND :
+  Node.js :
+    Utilisé pour exécuter la logique serveur locale.
+  Prisma :
+    ORM permettant de communiquer avec la base de données.
+BUILD :
+  Electron Builder :
+    Utilisé pour générer les exécutables.
+
+cmd :
 npm run dev
 npx prisma studio
 
