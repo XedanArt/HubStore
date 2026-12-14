@@ -1,29 +1,56 @@
-import { ipcMain } from "electron"
-import { getPrisma } from "../database.js"
 import bcrypt from "bcryptjs"
+import { getPrisma } from "../database.js"
+import { secureHandle, setSession, getSession, clientError } from "../security.js"
+import {
+  CHANNELS,
+  type LoginPayload,
+  type Role,
+  type SessionUser,
+} from "../../shared/ipc.js"
 
 export function registerAuthHandlers() {
-  const prisma = getPrisma()
-
-  ipcMain.handle("auth:login", async (_event, { username, password }) => {
+  secureHandle(CHANNELS.AUTH_LOGIN, "public", async (_event, payload: LoginPayload) => {
     try {
-      const user = await prisma.user.findUnique({
-        where: { username },
+      // Only fetch the fields we need — the hash never leaves the main process.
+      const user = await getPrisma().user.findUnique({
+        where: { username: payload.username },
+        select: { id: true, username: true, role: true, password: true },
       })
 
       if (!user) {
         return { success: false, error: "Identifiants incorrects" }
       }
 
-      const match = await bcrypt.compare(password, user.password)
+      const match = await bcrypt.compare(payload.password, user.password)
 
       if (!match) {
         return { success: false, error: "Identifiants incorrects" }
       }
 
-      return { success: true, data: user }
+      const sessionUser: SessionUser = {
+        id: user.id,
+        username: user.username,
+        role: user.role as Role,
+      }
+
+      setSession(sessionUser)
+
+      return { success: true, data: sessionUser }
     } catch (error) {
-      return { success: false, error: String(error) }
+      return { success: false, error: clientError(error) }
     }
+  })
+
+  secureHandle(CHANNELS.AUTH_LOGOUT, "public", async () => {
+    setSession(null)
+    return { success: true, data: null }
+  })
+
+  secureHandle(CHANNELS.AUTH_SESSION, "public", async () => {
+    const session = getSession()
+    if (!session) {
+      return { success: false, error: "Aucune session active" }
+    }
+    return { success: true, data: session }
   })
 }

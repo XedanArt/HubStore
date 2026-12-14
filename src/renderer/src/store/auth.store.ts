@@ -1,10 +1,7 @@
 import { create } from "zustand"
+import type { SessionUser } from "../../../shared/ipc"
 
-type User = {
-  id: number
-  username: string
-  role: "ADMIN" | "USER"
-}
+type User = SessionUser
 
 type AuthState = {
   user: User | null
@@ -30,7 +27,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return false
   },
 
-  logout: () => set({ user: null }),
+  logout: () => {
+    // Clear the main-process session too, not just renderer state.
+    void window.hubstore.auth.logout()
+    set({ user: null })
+  },
 
   isAdmin: () => {
     const user = get().user

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useFranchiseStore } from "../../store/franchise.store"
 
-function CreateFranchiseForm({ onBack }) {
+function CreateFranchiseForm({ onBack }: { onBack: () => void }) {
   const { createFranchise } = useFranchiseStore()
 
   const [name, setName] = useState("")

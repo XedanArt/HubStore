@@ -8,6 +8,7 @@ export type Intervention = {
   date: string
   resolvedAt?: string | null
   ticketCode: string
+  siteId: number
 }
 
 export type InterventionState = {

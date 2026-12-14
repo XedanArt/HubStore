@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useFranchiseStore } from "../../store/franchise.store"
 import { SiteService } from "../../services/site.service"
 
-function CreateSiteForm({ onBack }) {
+function CreateSiteForm({ onBack }: { onBack: () => void }) {
   const { franchises, loadFranchises } = useFranchiseStore()
 
   const [name, setName] = useState("")

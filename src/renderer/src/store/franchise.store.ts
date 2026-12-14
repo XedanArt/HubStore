@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import { FranchiseService } from "../services/franchise.service"
 
-type Site = {
+export type Site = {
   id: number
   name: string
   phone?: string | null
@@ -9,7 +9,7 @@ type Site = {
   franchiseId: number
 }
 
-type Franchise = {
+export type Franchise = {
   id: number
   name: string
   code: string        
@@ -24,7 +24,7 @@ type FranchiseState = {
   loadFranchises: () => Promise<void>
   createFranchise: (payload: { name: string; code: string }) => Promise<void>
 
-  selectFranchise: (franchise: Franchise) => void
+  selectFranchise: (franchise: Franchise | null) => void
   selectSite: (site: Site) => void
   resetSelection: () => void
 }
@@ -36,8 +36,7 @@ export const useFranchiseStore = create<FranchiseState>((set) => ({
   selectedSite: null,
 
   loadFranchises: async () => {
-  const res = await FranchiseService.getAll()
-  const data = res?.data || res || []
+  const data = await FranchiseService.getAll()
   console.log("Franchises loaded:", data)
   set({ franchises: [...data] })
   },
@@ -45,8 +44,7 @@ export const useFranchiseStore = create<FranchiseState>((set) => ({
 
   createFranchise: async (payload) => {
   await FranchiseService.create(payload)
-  const res = await FranchiseService.getAll()
-  const data = res?.data || res || []
+  const data = await FranchiseService.getAll()
   set({ franchises: [...data] })
   },
 

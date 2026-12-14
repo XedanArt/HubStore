@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useInterventionStore } from "../../store/intervention.store"
+import type { Intervention } from "../../store/intervention.store"
 
-export default function InterventionPage({ intervention }) {
+export default function InterventionPage({ intervention }: { intervention: Intervention }) {
   const { updateIntervention, resolveIntervention } = useInterventionStore()
 
   const [isEditing, setIsEditing] = useState(false)

@@ -1,6 +1,6 @@
 import { useEffect } from "react"
-import { useFranchiseStore } from "../../store/franchise.store"
-import type { Franchise } from "../../store/franchise.store"
+import { useFranchiseStore } from "../store/franchise.store"
+import type { Franchise } from "../store/franchise.store"
 
 export default function Franchises() {
   const { franchises, loadFranchises, createFranchise } = useFranchiseStore()

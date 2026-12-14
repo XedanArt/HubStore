@@ -1,3 +1,5 @@
+import type { InterventionUpdatePayload } from "../../../shared/ipc"
+
 export const InterventionService = {
   getAll: () => window.hubstore.db.getInterventions(),
 
@@ -10,6 +12,6 @@ export const InterventionService = {
     createdById?: number
   }) => window.hubstore.db.createIntervention(data),
 
-  update: (id: number, data: any) =>
+  update: (id: number, data: InterventionUpdatePayload) =>
     window.hubstore.db.updateIntervention(id, data)
 }

@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from "electron"
+import { app, BrowserWindow, shell } from "electron"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { registerDbHandlers } from "./ipc/dbhandlers.js"
@@ -7,6 +7,12 @@ import { initDatabase } from "./database.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
+
+let mainWindow: BrowserWindow | null = null
+
+function isExternalUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url)
+}
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -20,12 +26,38 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       webSecurity: true,
-      devTools: true,
+      // DevTools only in development builds, never in production.
+      devTools: !app.isPackaged,
     },
   })
 
-win.loadFile(path.join(__dirname, "renderer/index.html"))
+  mainWindow = win
 
+  // Block popups / new windows. External links open in the system browser.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isExternalUrl(url)) {
+      void shell.openExternal(url)
+    }
+    return { action: "deny" }
+  })
+
+  // Prevent the app window from navigating away to remote content.
+  win.webContents.on("will-navigate", (event, url) => {
+    if (!url.startsWith("file://")) {
+      event.preventDefault()
+      if (isExternalUrl(url)) {
+        void shell.openExternal(url)
+      }
+    }
+  })
+
+  win.loadFile(path.join(__dirname, "renderer/index.html"))
+
+  win.on("closed", () => {
+    if (mainWindow === win) {
+      mainWindow = null
+    }
+  })
 }
 
 async function bootstrap() {
@@ -43,7 +75,21 @@ async function bootstrap() {
   })
 }
 
-app.whenReady().then(bootstrap)
+// Single instance lock: prevents multiple app instances sharing the same SQLite DB.
+const gotTheLock = app.requestSingleInstanceLock()
+
+if (!gotTheLock) {
+  app.quit()
+} else {
+  app.on("second-instance", () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore()
+      mainWindow.focus()
+    }
+  })
+
+  app.whenReady().then(bootstrap)
+}
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") {

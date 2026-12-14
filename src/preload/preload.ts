@@ -1,12 +1,22 @@
 import { contextBridge, ipcRenderer } from "electron"
+import {
+  CHANNELS,
+  type CreateUserPayload,
+  type CreateFranchisePayload,
+  type CreateSitePayload,
+  type FranchiseRow,
+  type HubstoreApi,
+  type IpcResponse,
+  type InterventionCreatePayload,
+  type InterventionUpdatePayload,
+  type InterventionRow,
+  type LoginPayload,
+  type SessionUser,
+  type SiteRow,
+  type UserRow,
+} from "../shared/ipc.js"
 
-export type IpcResponse<T> = {
-  success: boolean
-  data?: T
-  error?: string
-}
-
-function safeInvoke<T = unknown>(channel: string, payload?: unknown): Promise<IpcResponse<T>> {
+function safeInvoke<T>(channel: string, payload?: unknown): Promise<IpcResponse<T>> {
   return ipcRenderer.invoke(channel, payload)
 }
 
@@ -14,74 +24,52 @@ function safeInvoke<T = unknown>(channel: string, payload?: unknown): Promise<Ip
 // DATABASE API
 // ========================
 const dbApi = {
-  getFranchises: () =>
-    safeInvoke<any[]>("franchise:getAll"),
+  getFranchises: () => safeInvoke<FranchiseRow[]>(CHANNELS.FRANCHISE_GET_ALL),
 
-  createFranchise: (data: { name: string }) =>
-    safeInvoke<any>("franchise:create", data),
+  createFranchise: (data: CreateFranchisePayload) =>
+    safeInvoke<FranchiseRow>(CHANNELS.FRANCHISE_CREATE, data),
 
-  getSites: () =>
-    safeInvoke<any[]>("site:getAll"),
+  getSites: () => safeInvoke<SiteRow[]>(CHANNELS.SITE_GET_ALL),
 
-  createSite: (data: {
-    name: string
-    franchiseId: number
-    phone?: string | null
-    description?: string | null
-  }) =>
-    safeInvoke<any>("site:create", data),
+  createSite: (data: CreateSitePayload) =>
+    safeInvoke<SiteRow>(CHANNELS.SITE_CREATE, data),
 
-  getInterventions: () =>
-    safeInvoke<any[]>("intervention:getAll"),
+  getInterventions: () => safeInvoke<InterventionRow[]>(CHANNELS.INTERVENTION_GET_ALL),
 
-  createIntervention: (data: any) =>
-    safeInvoke<any>("intervention:create", data),
+  createIntervention: (data: InterventionCreatePayload) =>
+    safeInvoke<InterventionRow>(CHANNELS.INTERVENTION_CREATE, data),
 
-  updateIntervention: (id: number, data: any) =>
-    safeInvoke<any>("intervention:update", { id, data }),
+  updateIntervention: (id: number, data: InterventionUpdatePayload) =>
+    safeInvoke<InterventionRow>(CHANNELS.INTERVENTION_UPDATE, { id, data }),
 }
 
 // ========================
 // AUTH API
 // ========================
 const authApi = {
-  login: (data: { username: string; password: string }) =>
-    safeInvoke<any>("auth:login", data),
+  login: (data: LoginPayload) => safeInvoke<SessionUser>(CHANNELS.AUTH_LOGIN, data),
+  logout: () => safeInvoke<null>(CHANNELS.AUTH_LOGOUT),
+  session: () => safeInvoke<SessionUser>(CHANNELS.AUTH_SESSION),
 }
 
 // ========================
 // USERS API
 // ========================
 const userApi = {
-  getUsers: () =>
-    safeInvoke<any[]>("user:getAll"),
+  getUsers: () => safeInvoke<UserRow[]>(CHANNELS.USER_GET_ALL),
 
-  createUser: (data: {
-    username: string
-    password: string
-    role: "ADMIN" | "USER"
-  }) =>
-    safeInvoke<any>("user:create", data),
+  createUser: (data: CreateUserPayload) => safeInvoke<UserRow>(CHANNELS.USER_CREATE, data),
 
-  deleteUser: (id: number) =>
-    safeInvoke<void>("user:delete", id),
+  deleteUser: (id: number) => safeInvoke<null>(CHANNELS.USER_DELETE, id),
 }
 
 // ========================
-// EXPOSE API
+// EXPOSE API (typed by the shared contract)
 // ========================
-contextBridge.exposeInMainWorld("hubstore", {
+const api: HubstoreApi = {
   db: dbApi,
   auth: authApi,
   user: userApi,
-})
-
-declare global {
-  interface Window {
-    hubstore: {
-      db: typeof dbApi
-      auth: typeof authApi
-      user: typeof userApi
-    }
-  }
 }
+
+contextBridge.exposeInMainWorld("hubstore", api)

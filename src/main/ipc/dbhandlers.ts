@@ -1,29 +1,31 @@
-import { ipcMain } from "electron"
+import bcrypt from "bcryptjs"
 import { getPrisma } from "../database.js"
+import { secureHandle, clientError } from "../security.js"
+import {
+  CHANNELS,
+  type CreateUserPayload,
+  type CreateFranchisePayload,
+  type CreateSitePayload,
+  type InterventionCreatePayload,
+  type InterventionUpdatePayload,
+} from "../../shared/ipc.js"
 
-type IpcResponse<T> = {
-  success: boolean
-  data?: T
-  error?: string
+function fail(error: unknown): { success: false; error: string } {
+  return { success: false, error: clientError(error) }
 }
 
-function ok<T>(data: T): IpcResponse<T> {
+function ok<T>(data: T): { success: true; data: T } {
   return { success: true, data }
 }
 
-function fail(error: unknown): IpcResponse<never> {
-  return { success: false, error: String(error) }
-}
-
 export function registerDbHandlers() {
-  const prisma = getPrisma()
+  // ========================
+  // USERS (ADMIN only)
+  // ========================
 
-  // ========================
-  // USERS
-  // ========================
-  ipcMain.handle("user:getAll", async () => {
+  secureHandle(CHANNELS.USER_GET_ALL, "ADMIN", async () => {
     try {
-      const users = await prisma.user.findMany({
+      const users = await getPrisma().user.findMany({
         select: {
           id: true,
           username: true,
@@ -36,15 +38,11 @@ export function registerDbHandlers() {
     }
   })
 
-  ipcMain.handle("user:create", async (_event, payload) => {
+  secureHandle(CHANNELS.USER_CREATE, "ADMIN", async (_event, payload: CreateUserPayload) => {
     try {
-      const { username, password, role } = payload as {
-        username: string
-        password: string
-        role: "ADMIN" | "USER"
-      }
+      const { username, password, role } = payload
 
-      const existing = await prisma.user.findUnique({
+      const existing = await getPrisma().user.findUnique({
         where: { username },
       })
 
@@ -52,15 +50,15 @@ export function registerDbHandlers() {
         return fail("Utilisateur déjà existant")
       }
 
-      const bcrypt = await import("bcryptjs")
       const hashedPassword = await bcrypt.hash(password, 10)
 
-      const user = await prisma.user.create({
+      const user = await getPrisma().user.create({
         data: {
           username,
           password: hashedPassword,
           role,
         },
+        select: { id: true, username: true, role: true },
       })
 
       return ok(user)
@@ -69,9 +67,9 @@ export function registerDbHandlers() {
     }
   })
 
-  ipcMain.handle("user:delete", async (_event, id: number) => {
+  secureHandle(CHANNELS.USER_DELETE, "ADMIN", async (_event, id: number) => {
     try {
-      const user = await prisma.user.findUnique({
+      const user = await getPrisma().user.findUnique({
         where: { id },
       })
 
@@ -80,7 +78,7 @@ export function registerDbHandlers() {
       }
 
       if (user.role === "ADMIN") {
-        const adminCount = await prisma.user.count({
+        const adminCount = await getPrisma().user.count({
           where: { role: "ADMIN" },
         })
 
@@ -89,22 +87,23 @@ export function registerDbHandlers() {
         }
       }
 
-      await prisma.user.delete({
+      await getPrisma().user.delete({
         where: { id },
       })
 
-      return ok<void>(undefined)
+      return ok(null)
     } catch (error) {
       return fail(error)
     }
   })
 
   // ========================
-  // FRANCHISES
+  // FRANCHISES (session required)
   // ========================
-  ipcMain.handle("franchise:getAll", async () => {
+
+  secureHandle(CHANNELS.FRANCHISE_GET_ALL, "session", async () => {
     try {
-      const data = await prisma.franchise.findMany({
+      const data = await getPrisma().franchise.findMany({
         include: { sites: true },
       })
       return ok(data)
@@ -113,9 +112,9 @@ export function registerDbHandlers() {
     }
   })
 
-  ipcMain.handle("franchise:create", async (_event, payload) => {
+  secureHandle(CHANNELS.FRANCHISE_CREATE, "session", async (_event, payload: CreateFranchisePayload) => {
     try {
-      const data = await prisma.franchise.create({
+      const data = await getPrisma().franchise.create({
         data: payload,
       })
       return ok(data)
@@ -125,11 +124,12 @@ export function registerDbHandlers() {
   })
 
   // ========================
-  // SITES
+  // SITES (session required)
   // ========================
-  ipcMain.handle("site:getAll", async () => {
+
+  secureHandle(CHANNELS.SITE_GET_ALL, "session", async () => {
     try {
-      const sites = await prisma.site.findMany({
+      const sites = await getPrisma().site.findMany({
         include: { franchise: true },
       })
       return ok(sites)
@@ -138,9 +138,9 @@ export function registerDbHandlers() {
     }
   })
 
-  ipcMain.handle("site:create", async (_event, data) => {
+  secureHandle(CHANNELS.SITE_CREATE, "session", async (_event, data: CreateSitePayload) => {
     try {
-      const site = await prisma.site.create({ data })
+      const site = await getPrisma().site.create({ data })
       return ok(site)
     } catch (error) {
       return fail(error)
@@ -148,16 +148,20 @@ export function registerDbHandlers() {
   })
 
   // ========================
-  // INTERVENTIONS
+  // INTERVENTIONS (session required)
   // ========================
-  ipcMain.handle("intervention:getAll", async () => {
+
+  secureHandle(CHANNELS.INTERVENTION_GET_ALL, "session", async () => {
     try {
-      const interventions = await prisma.intervention.findMany({
+      const interventions = await getPrisma().intervention.findMany({
         include: {
           site: {
             include: { franchise: true },
           },
-          createdBy: true,
+          // Public fields only — never include the password hash.
+          createdBy: {
+            select: { id: true, username: true, role: true },
+          },
         },
         orderBy: {
           date: "desc",
@@ -169,18 +173,15 @@ export function registerDbHandlers() {
     }
   })
 
-  ipcMain.handle("intervention:create", async (_event, data) => {
+  secureHandle(CHANNELS.INTERVENTION_CREATE, "session", async (_event, data: InterventionCreatePayload) => {
     try {
-      const { siteId, createdById } = data as {
-        siteId: number
-        createdById?: number | null
-      }
+      const { siteId, createdById } = data
 
       if (!siteId) {
         return fail("Site manquant")
       }
 
-      const site = await prisma.site.findUnique({
+      const site = await getPrisma().site.findUnique({
         where: { id: siteId },
         include: { franchise: true },
       })
@@ -189,27 +190,31 @@ export function registerDbHandlers() {
         return fail("Site introuvable")
       }
 
-      const last = await prisma.intervention.findFirst({
-        where: {
-          site: {
-            franchiseId: site.franchiseId,
+      // Atomic ticket numbering: findNext + create run in a single
+      // transaction so two concurrent creates can't get the same number.
+      const intervention = await getPrisma().$transaction(async (tx) => {
+        const last = await tx.intervention.findFirst({
+          where: {
+            site: {
+              franchiseId: site.franchiseId,
+            },
           },
-        },
-        orderBy: {
-          ticketNumber: "desc",
-        },
-      })
+          orderBy: {
+            ticketNumber: "desc",
+          },
+        })
 
-      const nextNumber = last ? last.ticketNumber + 1 : 1
-      const ticketCode = `${site.franchise.code}${String(nextNumber).padStart(5, "0")}`
+        const nextNumber = last ? last.ticketNumber + 1 : 1
+        const ticketCode = `${site.franchise.code}${String(nextNumber).padStart(5, "0")}`
 
-      const intervention = await prisma.intervention.create({
-        data: {
-          ...data,
-          createdById: createdById ?? null,
-          ticketNumber: nextNumber,
-          ticketCode,
-        },
+        return tx.intervention.create({
+          data: {
+            ...data,
+            createdById: createdById ?? null,
+            ticketNumber: nextNumber,
+            ticketCode,
+          },
+        })
       })
 
       return ok(intervention)
@@ -219,11 +224,11 @@ export function registerDbHandlers() {
     }
   })
 
-  ipcMain.handle("intervention:update", async (_event, payload) => {
+  secureHandle(CHANNELS.INTERVENTION_UPDATE, "session", async (_event, payload: { id: number; data: InterventionUpdatePayload }) => {
     try {
-      const { id, data } = payload as { id: number; data: any }
+      const { id, data } = payload
 
-      const updated = await prisma.intervention.update({
+      const updated = await getPrisma().intervention.update({
         where: { id },
         data,
       })

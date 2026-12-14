@@ -4,7 +4,7 @@ import { useAuthStore } from "../../store/auth.store"
 import { InterventionService } from "../../services/intervention.service"
 import { useInterventionStore } from "../../store/intervention.store"
 
-function CreateInterventionForm({ onBack }) {
+function CreateInterventionForm({ onBack }: { onBack: () => void }) {
   const { franchises, loadFranchises } = useFranchiseStore()
   const user = useAuthStore(s => s.user)
   const loadInterventions = useInterventionStore(s => s.loadInterventions)

@@ -1,6 +1,7 @@
 import { useInterventionStore } from "../../store/intervention.store"
+import type { Site, Franchise } from "../../store/franchise.store"
 
-export default function SitePage({ site, franchise }) {
+export default function SitePage({ site, franchise }: { site: Site; franchise: Franchise | null }) {
   const { interventions, selectIntervention } = useInterventionStore()
 
   const siteInterventions = interventions.filter(i => i.siteId === site.id)
@@ -9,7 +10,7 @@ export default function SitePage({ site, franchise }) {
     <div className="space-y-6">
       {/* Header */}
       <h1 className="text-2xl font-semibold text-text-primary">
-        {franchise.name} — {site.name}
+        {franchise ? `${franchise.name} — ` : ""}{site.name}
       </h1>
 
       {/* Card principale */}
