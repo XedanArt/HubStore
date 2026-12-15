@@ -19,7 +19,7 @@ cette liste ici, la mettre à jour à sa source.
 - Synchronisation distante (multi-sites / multi-postes).
 - Blocs Rendez-vous / Urgence / Documentation dans l'UI.
 - Parc informatique (inventaire matériel).
-- Consolidation du doublon `pages/` vs `views/` côté renderer.
+- ~~Consolidation du doublon `pages/` vs `views/` côté renderer.~~ ✅ Fait le 15.12.2026 (`pages/` supprimé).
 - ~~Suppression du dead code (`src/main/auth.ts`, `src/main/ipc/franchise.ts`).~~ ✅ Fait le 15.12.2026.
 - Packaging binaire (premier test `electron-builder` complet — voir `10_build_and_release.md`).
 

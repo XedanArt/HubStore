@@ -35,9 +35,6 @@ npm run dev          # builds init + watches + Electron (voir 11_dev_commands.md
 | `docs/` | Cette documentation + `changelogs/` | — |
 | `dist/`, `release/` | Artefacts générés — jamais édités, ignorés par git | `10` |
 
-⚠️ Doublon historique à consolider : `renderer/src/pages/` (ancienne génération,
-remplacée par `views/`). Ne pas s'en inspirer.
-
 ## 3. « Je veux RAJOUTER une fonctionnalité »
 
 ### 3.1 Ajouter des données (nouveau champ, nouvelle table)
@@ -51,7 +48,7 @@ remplacée par `views/`). Ne pas s'en inspirer.
 8. `npx tsc --noEmit` propre + test `npm run dev`.
 
 ### 3.2 Ajouter un nouvel écran / page
-1. Vue dans `src/renderer/src/views/<domaine>/` (PAS dans `pages/`, doublon historique).
+1. Vue dans `src/renderer/src/views/<domaine>/`.
 2. Route/onglet déclaré dans `layout/MainView.tsx` + entrée nav dans `layout/Sidebar.tsx`.
 3. Données via un store existant ou un nouveau store (pattern store → service → hubstore).
 

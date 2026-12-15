@@ -47,11 +47,6 @@
     │   │   │   │   ├── Header.tsx
     │   │   │   │   ├── MainView.tsx
     │   │   │   │   └── Sidebar.tsx
-    │   │   │   ├── pages/
-    │   │   │   │   ├── Franchises.tsx
-    │   │   │   │   ├── Interventions.tsx
-    │   │   │   │   ├── Settings.tsx
-    │   │   │   │   └── Sites.tsx
     │   │   │   ├── services/
     │   │   │   │   ├── franchise.service.ts
     │   │   │   │   ├── intervention.service.ts
@@ -80,7 +75,7 @@
     │   │   │   │   ├── dashboard/
     │   │   │   │   │   ├── DashboardPage.tsx
     │   │   │   │   │   ├── InterventionsPage.tsx
-    │   │   │   │   │   ├── LogsPage.txt
+    │   │   │   │   │   ├── LogsPage.tsx
     │   │   │   │   │   ├── ManagePage.tsx
     │   │   │   │   │   └── UsersPage.tsx
     │   │   │   │   ├── home/

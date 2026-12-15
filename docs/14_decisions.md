@@ -52,11 +52,8 @@ Pour les nouvelles décisions, ajouter une section en haut, avec la date.
 - **Conséquences** : la base n'interdit pas une valeur de rôle invalide si quelqu'un
   écrit directement dans la DB — le contrôle ne fait confiance qu'au main process.
 
-## En attente de consolidation ⚠️
-- **Doublon `pages/` vs `views/`** côté renderer : deux générations de pages coexistent
-  (pages = anciennes, views = actives). Décision de consolidation à prendre, puis
-  supprimer l'ancienne.
-
 ## Consolidé ✅
 - **Dead code** : `src/main/auth.ts` et `src/main/ipc/franchise.ts` supprimés le
   15.12.2026 (jamais importés ; les canaux franchise vivent dans `ipc/dbhandlers.ts`).
+- **Doublon `pages/` vs `views/`** : `src/renderer/src/pages/` supprimé le 15.12.2026
+  (aucun import ; équivalents fonctionnels dans `views/`).

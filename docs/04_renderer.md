@@ -16,8 +16,8 @@ Toute donnée passe par `window.hubstore` (voir `08_ipc.md`).
   - `Sidebar.tsx` : navigation et sélection franchise/site.
   - `MainView.tsx` : zone centrale qui affiche la vue active.
 - `views/` : écrans fonctionnels (auth, create, dashboard, home, intervention, site).
-- `pages/` : pages plus anciennes (Franchises, Interventions, Settings, Sites) — coexistent
-  avec `views/` ; doublon à consolider (voir `14_decisions.md`).
+  (L'ancien dossier `pages/`, doublon de première génération, a été supprimé le
+  15.12.2026 — voir `14_decisions.md`.)
 - `services/` : couche d'accès aux données. Chaque service encapsule les appels
   `window.hubstore.*` et dépaquette la réponse `IpcResponse` (extraction de `res.data`).
 - `store/` : stores Zustand (voir `16_state_management.md`).
