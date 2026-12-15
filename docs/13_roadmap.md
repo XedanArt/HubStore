@@ -20,7 +20,7 @@ cette liste ici, la mettre à jour à sa source.
 - Blocs Rendez-vous / Urgence / Documentation dans l'UI.
 - Parc informatique (inventaire matériel).
 - Consolidation du doublon `pages/` vs `views/` côté renderer.
-- Suppression du dead code (`src/main/auth.ts`, `src/main/ipc/franchise.ts`).
+- ~~Suppression du dead code (`src/main/auth.ts`, `src/main/ipc/franchise.ts`).~~ ✅ Fait le 15.12.2026.
 - Packaging binaire (premier test `electron-builder` complet — voir `10_build_and_release.md`).
 
 ## Comment contribuer

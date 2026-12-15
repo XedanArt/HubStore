@@ -40,7 +40,7 @@ n'obtienne le même numéro.
 - La session n'est **pas persistée** : elle est perdue à la fermeture de l'app.
 - Le hash bcrypt n'est jamais transmis au renderer (select restreint côté Prisma).
 
-## Dead code connu
-- `src/main/auth.ts` : jamais importé.
-- `src/main/ipc/franchise.ts` : jamais importé.
-Suppression proposée, en attente de validation.
+## Dead code
+Les anciens fichiers `src/main/auth.ts` et `src/main/ipc/franchise.ts` (jamais
+importés) ont été supprimés le 15.12.2026. Les canaux franchise sont portés par
+`ipc/dbhandlers.ts`.

@@ -36,8 +36,6 @@
   compte (longueur minimale, bcrypt uniquement pour l'instant).
 - **`role` en chaîne** : la DB n'impose pas la valeur ; un écrit direct hors app peut
   créer un rôle invalide. Le RBAC du main process fait confiance à cette chaîne.
-- **Dead code** : `src/main/auth.ts` et `src/main/ipc/franchise.ts` — s'ils sont
-  réactivés un jour par erreur, ils court-circuiteraient le RBAC (supprimer).
 - **Prisma n'applique pas de limites de débit** : pas de throttling sur `auth:login`
   (force brute possible en local ; à prioriser si la base devient réseau).
 

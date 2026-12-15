@@ -29,9 +29,7 @@
     │   ├── main/
     │   │   ├── ipc/
     │   │   │   ├── auth.ts
-    │   │   │   ├── franchise.ts
     │   │   │   └── dbhandlers.ts
-    │   │   ├── auth.ts            (⚠️ dead code — jamais importé)
     │   │   ├── database.ts
     │   │   ├── index.ts
     │   │   └── security.ts        (session main + secureHandle + RBAC — voir 15_security.md)

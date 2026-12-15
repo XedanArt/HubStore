@@ -23,10 +23,9 @@ de confiance (trust) de l'application.
   - Login : `select` restreint (le hash bcrypt ne quitte jamais le main process),
     comparaison via `bcrypt.compare`, message d'erreur générique identique
     (« Identifiants incorrects ») pour utilisateur inexistant et mauvais mot de passe.
-- `ipc/dbhandlers.ts` : canaux `user:*`, `franchise:*`, `site:*`, `intervention:*`.
-- `auth.ts` : ⚠️ **dead code** — jamais importé. Candidate à la suppression.
-- `ipc/franchise.ts` : ⚠️ **dead code** — jamais importé (les canaux franchise sont
-  désormais dans `dbhandlers.ts`). Candidate à la suppression.
+- `ipc/dbhandlers.ts` : canaux `user:*`, `franchise:*`, `site:*`, `intervention:*`
+  (les canaux franchise y vivent depuis la consolidation — les anciens fichiers
+  `main/auth.ts` et `main/ipc/franchise.ts`, dead code, ont été supprimés le 15.12.2026).
 
 ## Flux de démarrage
 `app.requestSingleInstanceLock()` → `app.whenReady()` → `bootstrap()` :
