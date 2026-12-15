@@ -31,9 +31,10 @@
     │   │   │   ├── auth.ts
     │   │   │   ├── franchise.ts
     │   │   │   └── dbhandlers.ts
-    │   │   ├── auth.ts
+    │   │   ├── auth.ts            (⚠️ dead code — jamais importé)
     │   │   ├── database.ts
-    │   │   └── index.ts
+    │   │   ├── index.ts
+    │   │   └── security.ts        (session main + secureHandle + RBAC — voir 15_security.md)
     │   ├── preload/
     │   │   └── preload.ts
     │   ├── renderer/
@@ -100,6 +101,7 @@
     │   │   ├── tailwind.config.cjs
     │   │   └── vite.config.ts
     │   └── shared
+    │       └── ipc.ts             (contrat IPC typé — source unique de vérité, voir 08_ipc.md)
     ├── .gitignore
     ├── package-lock.json
     ├── package.json
