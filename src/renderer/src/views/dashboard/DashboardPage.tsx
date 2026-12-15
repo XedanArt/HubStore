@@ -1,30 +1,45 @@
+import { useAuthStore } from "../../store/auth.store"
 import { useUIStore } from "../../store/ui.store"
 
 export default function DashboardPage() {
   const setPage = useUIStore(s => s.setPage)
+  const isAdmin = useAuthStore(s => s.isAdmin())
 
-  const cards = [
-    {
-      title: "Gérer les utilisateurs",
-      description: "Gérer les comptes utilisateurs",
-      action: () => setPage("users"),
-    },
-    {
-      title: "Franchises & Sites",
-      description: "Intéragir avec les entrées",
-      action: () => setPage("manage"),
-    },
+  // Cartes visibles par tout utilisateur connecté.
+  const publicCards = [
     {
       title: "Interventions",
       description: "Superviser les tickets",
       action: () => setPage("home"),
     },
     {
-      title: "Logs",
-      description: "Voir l’activité système",
-      action: () => alert("Coming soon"),
+      title: "Documentation",
+      description: "Consulter les documents PDF",
+      action: () => setPage("docs"),
     },
   ]
+
+  // Cartes réservées aux administrateurs.
+  const adminCards = [
+    {
+      title: "Gérer les utilisateurs",
+      description: "Créer ou supprimer des comptes utilisateurs",
+      action: () => setPage("users"),
+    },
+    {
+      title: "Gestion des entrées",
+      description:
+        "Supprimer les franchises, sites et interventions (en cascade)",
+      action: () => setPage("manage"),
+    },
+    {
+      title: "Logs",
+      description: "Voir l'activité système",
+      action: () => setPage("logs"),
+    },
+  ]
+
+  const cards = isAdmin ? [...adminCards, ...publicCards] : publicCards
 
   return (
     <div className="space-y-6">
@@ -35,7 +50,7 @@ export default function DashboardPage() {
           Dashboard
         </h1>
         <p className="text-text-secondary">
-          Vue globale et outils d’administration
+          Vue globale et outils d'administration
         </p>
       </div>
 

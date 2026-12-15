@@ -22,6 +22,8 @@ export type InterventionState = {
   setSearchQuery: (query: string) => void
   updateIntervention: (id: number, data: Partial<Intervention>) => Promise<void>
   resolveIntervention: (id: number) => Promise<void>
+  /** ADMIN — supprime l'intervention. */
+  deleteIntervention: (id: number) => Promise<void>
 }
 
 export const useInterventionStore = create<InterventionState>((set, get) => ({
@@ -105,5 +107,25 @@ export const useInterventionStore = create<InterventionState>((set, get) => ({
     })
 
     await InterventionService.update(id, { resolvedAt })
+  },
+
+  deleteIntervention: async (id) => {
+    await InterventionService.delete(id)
+    const res = await InterventionService.getAll()
+
+    const list =
+      Array.isArray(res)
+        ? res
+        : Array.isArray(res?.data)
+          ? res.data
+          : []
+
+    set((state) => ({
+      interventions: list,
+      selectedIntervention:
+        state.selectedIntervention?.id === id
+          ? null
+          : state.selectedIntervention,
+    }))
   }
 }))

@@ -43,6 +43,16 @@ model Intervention {
   createdBy   User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
 }
 
+/// Documentation PDF stockée hors base (fichiers dans userData/docs/).
+/// La table ne conserve que les métadonnées ; le binaire vit sur le disque.
+model Document {
+  id           Int      @id @default(autoincrement())
+  title        String
+  originalName String
+  size         Int
+  createdAt    DateTime @default(now())
+}
+
 model User {
   id        Int      @id @default(autoincrement())
   username  String   @unique

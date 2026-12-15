@@ -41,13 +41,23 @@ export const CHANNELS = {
 
   FRANCHISE_GET_ALL: "franchise:getAll",
   FRANCHISE_CREATE: "franchise:create",
+  /** ADMIN — suppression en cascade (sites + interventions rattachés). */
+  FRANCHISE_DELETE: "franchise:delete",
 
   SITE_GET_ALL: "site:getAll",
   SITE_CREATE: "site:create",
+  /** ADMIN — suppression en cascade (interventions rattachées). */
+  SITE_DELETE: "site:delete",
 
   INTERVENTION_GET_ALL: "intervention:getAll",
   INTERVENTION_CREATE: "intervention:create",
   INTERVENTION_UPDATE: "intervention:update",
+  /** ADMIN — suppression d'une intervention. */
+  INTERVENTION_DELETE: "intervention:delete",
+
+  DOC_LIST: "doc:list",
+  DOC_ADD: "doc:add",
+  DOC_GET: "doc:get",
 } as const
 
 export type ChannelName = (typeof CHANNELS)[keyof typeof CHANNELS]
@@ -75,6 +85,18 @@ export type InterventionCreatePayload = {
 }
 export type InterventionUpdatePayload = Partial<InterventionCreatePayload>
 
+/**
+ * Ajout d'une documentation (PDF).
+ * `content` est un ArrayBuffer brut (lecture du fichier côté renderer,
+ * transfer par structured clone de l'IPC).
+ */
+export type AddDocumentPayload = {
+  title: string
+  /** Nom original du fichier (informatif ; le disque utilise doc-{id}.pdf). */
+  originalName: string
+  content: ArrayBuffer
+}
+
 // ========================
 // ROW TYPES (data returned by DB handlers)
 // Note: date fields are typed as string; Electron structured-clones
@@ -98,6 +120,16 @@ export type SiteRow = {
   description: string | null
   franchiseId: number
   franchise?: FranchiseRow
+}
+
+export type DocumentRow = {
+  id: number
+  title: string
+  /** Nom original du fichier déposé par l'utilisateur (informatif). */
+  originalName: string
+  /** Taille en octets. */
+  size: number
+  createdAt: string
 }
 
 export type InterventionRow = {
@@ -127,6 +159,12 @@ export type HubstoreApi = {
     getInterventions: () => Promise<IpcResponse<InterventionRow[]>>
     createIntervention: (data: InterventionCreatePayload) => Promise<IpcResponse<InterventionRow>>
     updateIntervention: (id: number, data: InterventionUpdatePayload) => Promise<IpcResponse<InterventionRow>>
+    /** ADMIN — suppression en cascade des sites + interventions de la franchise. */
+    deleteFranchise: (id: number) => Promise<IpcResponse<null>>
+    /** ADMIN — suppression en cascade des interventions du site. */
+    deleteSite: (id: number) => Promise<IpcResponse<null>>
+    /** ADMIN — suppression simple. */
+    deleteIntervention: (id: number) => Promise<IpcResponse<null>>
   }
   auth: {
     login: (data: LoginPayload) => Promise<IpcResponse<SessionUser>>
@@ -137,5 +175,11 @@ export type HubstoreApi = {
     getUsers: () => Promise<IpcResponse<UserRow[]>>
     createUser: (data: CreateUserPayload) => Promise<IpcResponse<UserRow>>
     deleteUser: (id: number) => Promise<IpcResponse<null>>
+  }
+  docs: {
+    getDocuments: () => Promise<IpcResponse<DocumentRow[]>>
+    addDocument: (data: AddDocumentPayload) => Promise<IpcResponse<DocumentRow>>
+    /** Retourne le contenu binaire du PDF (ArrayBuffer) pour affichage dans une iframe. */
+    getDocument: (id: number) => Promise<IpcResponse<ArrayBuffer>>
   }
 }

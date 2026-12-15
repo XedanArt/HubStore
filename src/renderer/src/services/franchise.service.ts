@@ -20,4 +20,13 @@ export const FranchiseService = {
 
     return res.data
   },
+
+  /** ADMIN — supprime la franchise et, en cascade, ses sites et interventions. */
+  async delete(id: number): Promise<void> {
+    const res = await window.hubstore.db.deleteFranchise(id)
+
+    if (!res.success) {
+      throw new Error(res.error || "Erreur lors de la suppression")
+    }
+  },
 }

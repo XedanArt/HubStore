@@ -239,4 +239,71 @@ export function registerDbHandlers() {
       return fail(error)
     }
   })
+
+  // ========================
+  // SUPPRESSIONS (ADMIN only)
+  // Le schéma Prisma déclare déjà onDelete: Cascade, mais on explicite la
+  // cascade dans une transaction : comportement garanti même si le pragma
+  // foreign_keys venait à être désactivé, et rollback atomique en cas
+  // d'échec.
+  // ========================
+
+  secureHandle(CHANNELS.FRANCHISE_DELETE, "ADMIN", async (_event, id: number) => {
+    try {
+      if (!Number.isInteger(id) || id <= 0) {
+        return fail("Identifiant de franchise invalide")
+      }
+
+      await getPrisma().$transaction(async (tx) => {
+        const sites = await tx.site.findMany({
+          where: { franchiseId: id },
+          select: { id: true },
+        })
+
+        if (sites.length > 0) {
+          await tx.intervention.deleteMany({
+            where: { siteId: { in: sites.map((s) => s.id) } },
+          })
+          await tx.site.deleteMany({ where: { franchiseId: id } })
+        }
+
+        await tx.franchise.delete({ where: { id } })
+      })
+
+      return ok(null)
+    } catch (error) {
+      return fail(error)
+    }
+  })
+
+  secureHandle(CHANNELS.SITE_DELETE, "ADMIN", async (_event, id: number) => {
+    try {
+      if (!Number.isInteger(id) || id <= 0) {
+        return fail("Identifiant de site invalide")
+      }
+
+      await getPrisma().$transaction(async (tx) => {
+        await tx.intervention.deleteMany({ where: { siteId: id } })
+        await tx.site.delete({ where: { id } })
+      })
+
+      return ok(null)
+    } catch (error) {
+      return fail(error)
+    }
+  })
+
+  secureHandle(CHANNELS.INTERVENTION_DELETE, "ADMIN", async (_event, id: number) => {
+    try {
+      if (!Number.isInteger(id) || id <= 0) {
+        return fail("Identifiant d'intervention invalide")
+      }
+
+      await getPrisma().intervention.delete({ where: { id } })
+
+      return ok(null)
+    } catch (error) {
+      return fail(error)
+    }
+  })
 }

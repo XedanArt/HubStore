@@ -3,7 +3,8 @@ import esbuild from "esbuild";
 const ctx = await esbuild.context({
   entryPoints: [
     "src/main/ipc/dbhandlers.ts",
-    "src/main/ipc/auth.ts"
+    "src/main/ipc/auth.ts",
+    "src/main/ipc/docs.ts"
   ],
   outdir: "dist/ipc",
   bundle: true,

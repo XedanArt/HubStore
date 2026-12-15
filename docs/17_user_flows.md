@@ -13,8 +13,10 @@
 - Une franchise est créée via `franchise:create` (formulaire `CreateFranchiseForm`).
 - Un site **doit** être rattaché à une franchise (`franchiseId` requis) : un site orphelin
   n'apparaît dans aucune liste et devient invisible dans l'UI.
-- Supprimer une franchise supprime ses sites en cascade (`onDelete: Cascade`) — avertir
-  l'utilisateur avant toute suppression de franchise.
+- Supprimer une franchise supprime ses sites en cascade (`onDelete: Cascade`) — depuis la
+  vue « Gestion des entrées » (`ManagePage`, ADMIN), la suppression est **explicite et
+  transactionnelle** côté main (`franchise:delete` → sites → interventions) ;
+  `window.confirm` avertit l'utilisateur avant toute suppression.
 
 ## 3. Création et résolution d'une intervention
 1. Formulaire `CreateInterventionForm` → `intervention:create` : le `ticketNumber` est
@@ -28,6 +30,15 @@
 - Le dernier ADMIN ne peut pas être supprimé (verrou applicatif).
 - Création de compte : le mot de passe est haché côté main (bcryptjs 10 rounds) avant
   stockage ; il ne transite jamais en clair par la base.
+
+## 4bis. Gestion des entrées (ADMIN uniquement depuis le 15.12.2026)
+- Vue `ManagePage` (carte Dashboard « Gestion des entrées », visible ADMIN uniquement).
+- Suppressions : `franchise:delete` (cascade → sites → interventions), `site:delete`
+  (cascade → interventions), `intervention:delete` (suppression simple).
+- Chaque suppression passe par `secureHandle(..., "ADMIN", ...)` : un USER reçoit
+  « Permissions insuffisantes ».
+- Les cascades sont faites en `$transaction` côté main : tout ou rien, rollback atomique.
+- La vue « Logs » (carte Dashboard) est un stub : contenu à implémenter plus tard.
 
 ## 5. Rafraîchissement des données
 - Header → bouton « Actualiser » : `loadFranchises` + `loadSites` + `loadInterventions`.
@@ -43,3 +54,5 @@
 | Résoudre une intervention | ✅ | ✅ |
 | Lister/créer/supprimer des comptes | ❌ | ✅ |
 | Supprimer le dernier ADMIN | ❌ | ❌ (verrou) |
+| Supprimer franchises/sites/interventions (cascade) | ❌ | ✅ |
+| Consulter/ajouter une documentation PDF | ✅ | ✅ |

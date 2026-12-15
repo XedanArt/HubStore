@@ -1,9 +1,11 @@
 import { contextBridge, ipcRenderer } from "electron"
 import {
   CHANNELS,
+  type AddDocumentPayload,
   type CreateUserPayload,
   type CreateFranchisePayload,
   type CreateSitePayload,
+  type DocumentRow,
   type FranchiseRow,
   type HubstoreApi,
   type IpcResponse,
@@ -41,6 +43,13 @@ const dbApi = {
 
   updateIntervention: (id: number, data: InterventionUpdatePayload) =>
     safeInvoke<InterventionRow>(CHANNELS.INTERVENTION_UPDATE, { id, data }),
+
+  // Suppressions (ADMIN only côté main) — cascade gérée en transaction.
+  deleteFranchise: (id: number) => safeInvoke<null>(CHANNELS.FRANCHISE_DELETE, id),
+
+  deleteSite: (id: number) => safeInvoke<null>(CHANNELS.SITE_DELETE, id),
+
+  deleteIntervention: (id: number) => safeInvoke<null>(CHANNELS.INTERVENTION_DELETE, id),
 }
 
 // ========================
@@ -64,12 +73,24 @@ const userApi = {
 }
 
 // ========================
+// DOCS API (documentation PDF)
+// ========================
+const docsApi = {
+  getDocuments: () => safeInvoke<DocumentRow[]>(CHANNELS.DOC_LIST),
+
+  addDocument: (data: AddDocumentPayload) => safeInvoke<DocumentRow>(CHANNELS.DOC_ADD, data),
+
+  getDocument: (id: number) => safeInvoke<ArrayBuffer>(CHANNELS.DOC_GET, id),
+}
+
+// ========================
 // EXPOSE API (typed by the shared contract)
 // ========================
 const api: HubstoreApi = {
   db: dbApi,
   auth: authApi,
   user: userApi,
+  docs: docsApi,
 }
 
 contextBridge.exposeInMainWorld("hubstore", api)

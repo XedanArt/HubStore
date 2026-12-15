@@ -13,5 +13,14 @@ export const InterventionService = {
   }) => window.hubstore.db.createIntervention(data),
 
   update: (id: number, data: InterventionUpdatePayload) =>
-    window.hubstore.db.updateIntervention(id, data)
+    window.hubstore.db.updateIntervention(id, data),
+
+  /** ADMIN — supprime l'intervention. */
+  delete: async (id: number): Promise<void> => {
+    const res = await window.hubstore.db.deleteIntervention(id)
+
+    if (!res.success) {
+      throw new Error(res.error || "Erreur lors de la suppression")
+    }
+  },
 }

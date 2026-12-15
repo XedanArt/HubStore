@@ -23,6 +23,8 @@ type FranchiseState = {
 
   loadFranchises: () => Promise<void>
   createFranchise: (payload: { name: string; code: string }) => Promise<void>
+  /** ADMIN — supprime la franchise et, en cascade, ses sites et interventions. */
+  deleteFranchise: (id: number) => Promise<void>
 
   selectFranchise: (franchise: Franchise | null) => void
   selectSite: (site: Site) => void
@@ -46,6 +48,19 @@ export const useFranchiseStore = create<FranchiseState>((set) => ({
   await FranchiseService.create(payload)
   const data = await FranchiseService.getAll()
   set({ franchises: [...data] })
+  },
+
+  deleteFranchise: async (id) => {
+  await FranchiseService.delete(id)
+  const data = await FranchiseService.getAll()
+  set((state) => ({
+    franchises: [...data],
+    // Si la franchise supprimée était sélectionnée, on réinitialise la
+    // sélection (le site sélectionné appartient forcément à sa liste).
+    selectedFranchise:
+      state.selectedFranchise?.id === id ? null : state.selectedFranchise,
+    selectedSite: state.selectedFranchise?.id === id ? null : state.selectedSite,
+  }))
   },
 
 

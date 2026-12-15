@@ -19,6 +19,8 @@ SIDEBAR
 
 - Création d'un bloc "Documentation"
   --> création d'une visionneuse de PDF intégrée
+  ✅ Partiellement fait le 15.12.2026 : accès via une carte du Dashboard (pas via la
+  Sidebar), liste + ajout de PDF + visionneuse intégrée (iframe/Blob URL).
 
 SITES :
 - Ajout d'un bloc "Parc informatique" au dessus de la liste des interventions --> implique un champ parc informatique détaillé dans le formulaire de création de site
@@ -27,16 +29,18 @@ SITES :
 ///////////////////////////////////////
 FONCTIONNALITÉS MAJEURES :
 ///////////////////////////////////////
-- Système d'authentification admin/user
+- ~~Système d'authentification admin/user~~ ✅ Fait le 15.12.2026 (RBAC ADMIN/USER, voir changelog)
 - Actualisation automatique du logiciel après saisie d'une entrée (+timer ?)
 - Capslock automatique à la création d'une franchise (uniformisation des noms de franchises)
 - Permettre la gestion des entrées via clic droit ou un formulaire dédié (button) ?
 - Interdire les doublons (franchises, sites, interventions)
 - Ajout de règles de format, nombre de caractères, type de caractères, etc.
 - Rajout des fonctionnalités admin et user avant création du système d'authentification
-  --> bloc query pour (admin)
-  --> création et gestion des utilisateurs (admin)
-  --> gérer les entrées, avec justification obligatoire si suppression (user)
+  --> ~~bloc query pour (admin)~~
+  --> ~~création et gestion des utilisateurs (admin)~~ ✅ Fait le 15.12.2026 (vue « Gérer les utilisateurs »)
+  --> ~~gérer les entrées~~ ✅ Partiellement fait le 15.12.2026 : suppression en cascade des
+  franchises/sites/interventions (ADMIN, vue « Gestion des entrées ») ; reste à faire :
+  justification obligatoire si suppression côté USER
 
 ///////////////////////////////////////
 ///////////////////////////////////////

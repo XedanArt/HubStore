@@ -29,7 +29,8 @@
     │   ├── main/
     │   │   ├── ipc/
     │   │   │   ├── auth.ts
-    │   │   │   └── dbhandlers.ts
+    │   │   │   ├── dbhandlers.ts
+    │   │   │   └── docs.ts                 (handlers doc:list / doc:add / doc:get — documentation PDF)
     │   │   ├── database.ts
     │   │   ├── index.ts
     │   │   └── security.ts        (session main + secureHandle + RBAC — voir 15_security.md)
@@ -48,16 +49,20 @@
     │   │   │   │   ├── MainView.tsx
     │   │   │   │   └── Sidebar.tsx
     │   │   │   ├── services/
+    │   │   │   │   ├── document.service.ts
     │   │   │   │   ├── franchise.service.ts
     │   │   │   │   ├── intervention.service.ts
-    │   │   │   │   └── site.service.ts
+    │   │   │   │   ├── site.service.ts
+    │   │   │   │   └── user.service.ts
     │   │   │   ├── store/
     │   │   │   │   ├── auth.store.ts
+    │   │   │   │   ├── document.store.ts
     │   │   │   │   ├── franchise.store.ts
     │   │   │   │   ├── intervention.store.ts
     │   │   │   │   ├── site.store.ts
     │   │   │   │   ├── theme.store.ts
-    │   │   │   │   └── ui.store.ts
+    │   │   │   │   ├── ui.store.ts
+    │   │   │   │   └── user.store.ts
     │   │   │   ├── types/
     │   │   │   │   ├── database.ts
     │   │   │   │   ├── index.ts
@@ -74,6 +79,7 @@
     │   │   │   │   │   └── CreateSiteForm.tsx
     │   │   │   │   ├── dashboard/
     │   │   │   │   │   ├── DashboardPage.tsx
+    │   │   │   │   │   ├── DocumentationPage.tsx
     │   │   │   │   │   ├── InterventionsPage.tsx
     │   │   │   │   │   ├── LogsPage.tsx
     │   │   │   │   │   ├── ManagePage.tsx

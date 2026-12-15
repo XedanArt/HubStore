@@ -11,13 +11,14 @@
 ## Contenu du contrat
 - Types communs : `Role` (`"ADMIN" | "USER"`), `SessionUser`, `IpcResponse<T>`
   (`{ success, data?, error? }` — enveloppe standard de toutes les réponses).
-- `CHANNELS` : objet `as const` listant les 13 canaux (auth, user, franchise, site,
-  intervention). Le type `ChannelName` en découle.
+- `CHANNELS` : objet `as const` listant les 19 canaux (auth, user, franchise, site,
+  intervention, doc). Le type `ChannelName` en découle.
 - Payloads typés : `LoginPayload`, `CreateUserPayload`, `CreateFranchisePayload`,
-  `CreateSitePayload`, `InterventionCreatePayload`, `InterventionUpdatePayload`.
-- Row types : `UserRow`, `FranchiseRow`, `SiteRow`, `InterventionRow` (les dates sont
-  typées `string` côté renderer).
-- `HubstoreApi` : forme exacte de `window.hubstore` (groupes `db`, `auth`, `user`).
+  `CreateSitePayload`, `InterventionCreatePayload`, `InterventionUpdatePayload`,
+  `AddDocumentPayload`.
+- Row types : `UserRow`, `FranchiseRow`, `SiteRow`, `InterventionRow`, `DocumentRow`
+  (les dates sont typées `string` côté renderer).
+- `HubstoreApi` : forme exacte de `window.hubstore` (groupes `db`, `auth`, `user`, `docs`).
 
 ## Flux d'un appel typique
 ```
@@ -46,3 +47,24 @@ Chaque canal est enregistré via `secureHandle(channel, access, handler)` qui im
 3. Implémenter le handler via `secureHandle()` avec le bon niveau d'accès.
 4. Exposer la méthode dans `src/preload/preload.ts` (typed by `HubstoreApi`).
 5. Consommer dans le renderer via un service, jamais en appel direct depuis un composant.
+
+## Cas particulier : suppressions en cascade (ADMIN)
+
+Trois canaux de suppression sont réservés aux administrateurs (`secureHandle(..., "ADMIN", ...)`)
+et sont **explicites côté main**, en `$transaction` Prisma, indépendamment du
+`onDelete: Cascade` du schéma (garanti même si le pragma `foreign_keys` était désactivé,
+avec rollback atomique) :
+- `franchise:delete` → supprime la franchise **et** ses sites **et** les interventions de ces sites.
+- `site:delete` → supprime le site **et** ses interventions.
+- `intervention:delete` → suppression simple de la ligne.
+
+Le renderer consomme ces canaux via les actions `deleteFranchise` / `deleteSite` /
+`deleteIntervention` des stores (`franchise.store.ts`, `site.store.ts`,
+`intervention.store.ts`), exposées dans la vue « Gestion des entrées » (Admin).
+
+## Cas particulier : documents binaires (PDF)
+`doc:get` retourne un `ArrayBuffer` (pas un JSON) — `IpcResponse` sérialise via le
+structured clone d'Electron, binaire compris. Côté renderer, le store crée une **Blob URL**
+(`URL.createObjectURL`) affichée dans une `<iframe>` (viewer PDF natif de Chromium) et la
+**révoque** (`URL.revokeObjectURL`) à la fermeture de la visionneuse. Ne jamais stocker de
+binaire en base : métadonnées en BDD + fichier sur disque (voir `src/main/ipc/docs.ts`).

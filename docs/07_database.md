@@ -14,8 +14,13 @@
 - `Intervention` : id, ticketNumber, ticketCode, title, description?, date, resolvedAt?,
   `siteId` → Site (`onDelete: Cascade`), `createdById?` → User (`onDelete: SetNull`)
 - `User` : id, username (`@unique`), password (hash bcrypt), role (défaut `"USER"`), createdAt
+- `Document` : id, title, originalName, size (octets), createdAt — métadonnées des documents
+  PDF. **Le fichier binaire n'est pas en base** : il est écrit sur disque dans
+  `userData/docs/doc-{id}.pdf` (voir `src/main/ipc/docs.ts`). Migration
+  `add_document` (15.12.2026).
 
 ### Relations
+- `Document` n'a aucune relation : entité autonome (pas de clé étrangère).
 - `Franchise 1—N Site` : `onDelete: Cascade` — supprimer une franchise supprime ses sites
   (et donc, en cascade, leurs interventions).
 - `Site 1—N Intervention` : `onDelete: Cascade`.

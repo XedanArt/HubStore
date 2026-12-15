@@ -9,6 +9,7 @@ export type View =
   | "manage"
   | "interventions"
   | "logs"
+  | "docs"
 
 interface UIState {
   activeView: View

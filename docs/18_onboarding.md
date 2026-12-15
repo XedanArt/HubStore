@@ -26,11 +26,12 @@ npm run dev          # builds init + watches + Electron (voir 11_dev_commands.md
 | `src/main/security.ts` | **Cœur sécurité** : session + `secureHandle` (RBAC) | `15_security.md` |
 | `src/main/database.ts` | Singleton client Prisma | `07_database.md` |
 | `src/main/ipc/dbhandlers.ts` | Tous les handlers métier (user/franchise/site/intervention) | `06_backend.md` |
+| `src/main/ipc/docs.ts` | Handlers documentation PDF (`doc:list` / `doc:add` / `doc:get`) | `08_ipc.md` |
 | `src/main/ipc/auth.ts` | Login / logout / session | `06_backend.md` |
 | `src/shared/ipc.ts` | **Contrat IPC : source unique de vérité** | `08_ipc.md` |
 | `src/preload/preload.ts` | Pont typé `window.hubstore` | `08_ipc.md` |
 | `src/renderer/src/` | App React (views/, layout/, store/, services/) | `04_renderer.md`, `16_state_management.md` |
-| `prisma/schema.prisma` | Schéma de la base (4 modèles) | `07_database.md` |
+| `prisma/schema.prisma` | Schéma de la base (5 modèles) | `07_database.md` |
 | `scripts/` | Builds esbuild, seed, create-admin | `10_build_and_release.md` |
 | `docs/` | Cette documentation + `changelogs/` | — |
 | `dist/`, `release/` | Artefacts générés — jamais édités, ignorés par git | `10` |
