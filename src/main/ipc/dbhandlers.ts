@@ -277,6 +277,12 @@ export function registerDbHandlers() {
           await tx.site.deleteMany({ where: { franchiseId: id } })
         }
 
+        // Configurations de parc + appareils (cascade explicite).
+        await tx.parkDevice.deleteMany({
+          where: { config: { franchiseId: id } },
+        })
+        await tx.parkConfig.deleteMany({ where: { franchiseId: id } })
+
         await tx.franchise.delete({ where: { id } })
       })
 

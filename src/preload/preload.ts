@@ -4,6 +4,7 @@ import {
   type AddAttachmentPayload,
   type AddDocumentPayload,
   type AttachmentRow,
+  type CreateParkConfigPayload,
   type CreateParkDevicePayload,
   type CreateUserPayload,
   type CreateFranchisePayload,
@@ -16,9 +17,11 @@ import {
   type InterventionUpdatePayload,
   type InterventionRow,
   type LoginPayload,
+  type ParkConfigRow,
   type ParkDeviceRow,
   type SessionUser,
   type SiteRow,
+  type UpdateParkConfigPayload,
   type UpdateParkDevicePayload,
   type UserRow,
 } from "../shared/ipc.js"
@@ -104,10 +107,25 @@ const attachmentsApi = {
 }
 
 // ========================
-// PARK API (parc informatique par franchise)
+// PARK API (configurations de parc par franchise)
 // ========================
 const parkApi = {
-  list: (franchiseId: number) => safeInvoke<ParkDeviceRow[]>(CHANNELS.PARK_LIST, franchiseId),
+  // Configurations nommées d'une franchise.
+  listConfigs: (franchiseId: number) =>
+    safeInvoke<ParkConfigRow[]>(CHANNELS.PARK_CONFIG_LIST, franchiseId),
+
+  createConfig: (data: CreateParkConfigPayload) =>
+    safeInvoke<ParkConfigRow>(CHANNELS.PARK_CONFIG_CREATE, data),
+
+  /** Renommage d'une configuration. */
+  updateConfig: (id: number, data: UpdateParkConfigPayload) =>
+    safeInvoke<ParkConfigRow>(CHANNELS.PARK_CONFIG_UPDATE, { id, data }),
+
+  /** Suppression d'une configuration et de ses appareils. */
+  deleteConfig: (id: number) => safeInvoke<null>(CHANNELS.PARK_CONFIG_DELETE, id),
+
+  // Appareils d'une configuration.
+  list: (configId: number) => safeInvoke<ParkDeviceRow[]>(CHANNELS.PARK_LIST, configId),
 
   create: (data: CreateParkDevicePayload) => safeInvoke<ParkDeviceRow>(CHANNELS.PARK_CREATE, data),
 

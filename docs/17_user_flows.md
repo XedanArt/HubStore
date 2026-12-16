@@ -59,12 +59,17 @@
 ## 7. Parcs informatiques
 - Carte Dashboard « Parcs informatiques » (accessible à tout utilisateur connecté —
   décision à valider comme `doc:*`) → grille des franchises.
-- Clic sur une franchise → vue « Configuration du parc » (`ParkPage`) : canevas central,
+- Clic sur une franchise → **liste des configurations de parc nommées** de la franchise
+  (`ParkConfig` : nom, nombre d'appareils, date de mise à jour) avec bouton « Nouvelle
+  configuration », actions « Ouvrir le plan » / « Renommer » / « Supprimer » par carte.
+- « Ouvrir le plan » → vue « Configuration du parc » (`ParkPage`) : canevas central,
   barre d'outils à droite (Switch, Baie de brassage, Serveur, PC Client, Dispatch, Borne,
   Box, Boîtier Cisco/Meraki, Écran…), drag & drop des appareils, persistance au drop
   (`park:create`), fiche appareil en boîte de dialogue (marque, modèle, n° série, notes,
   `park:update` / `park:delete`).
-- Supprimer une franchise vide son parc (`Franchise 1—N ParkDevice`, cascade).
+- Supprimer une franchise vide ses configurations de parc et leurs appareils
+  (`Franchise 1—N ParkConfig 1—N ParkDevice`, cascade) ; supprimer une configuration
+  retire ses appareils (`ParkConfig 1—N ParkDevice`, cascade).
 
 ## 8. Rafraîchissement des données
 - Header → bouton « Actualiser » : `loadFranchises` + `loadSites` + `loadInterventions`.

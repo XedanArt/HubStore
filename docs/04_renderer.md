@@ -18,9 +18,11 @@ Toute donnée passe par `window.hubstore` (voir `08_ipc.md`).
 - `views/` : écrans fonctionnels (auth, create, dashboard, home, intervention, site).
   - `views/dashboard/DocumentationPage.tsx` : fonctionnalité « Documentation » (liste de PDF +
     visionneuse intégrée + suppression), accessible depuis une carte du Dashboard.
-  - `views/dashboard/ParkPage.tsx` : fonctionnalité « Parcs informatiques » (grille des
-    franchises → canevas d'appareils drag & drop par franchise, barre d'outils à droite,
-    fiche appareil en boîte de dialogue), accessible depuis une carte du Dashboard.
+  - `views/dashboard/ParkPage.tsx` : fonctionnalité « Parcs informatiques » en trois
+    étapes (grille des franchises → liste des configurations de parc nommées de la
+    franchise, avec création/renommage/suppression → canevas d'appareils drag & drop
+    par configuration, barre d'outils à droite, fiche appareil en boîte de dialogue),
+    accessible depuis une carte du Dashboard.
   - `views/dashboard/InterventionPage.tsx` : section pièces jointes (jpeg/png) pour les
     interventions.
   (L'ancien dossier `pages/`, doublon de première génération, a été supprimé le

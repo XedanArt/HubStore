@@ -2,22 +2,29 @@ import { getPrisma } from "../database.js"
 import { secureHandle, clientError } from "../security.js"
 import {
   CHANNELS,
+  type CreateParkConfigPayload,
   type CreateParkDevicePayload,
+  type UpdateParkConfigPayload,
   type UpdateParkDevicePayload,
 } from "../../shared/ipc.js"
 
 /** Enveloppe de mise à jour : un seul argument traversant l'IPC (safeInvoke). */
 type ParkUpdatePayload = { id: number; data: UpdateParkDevicePayload }
 
+/** Enveloppe de mise à jour d'une configuration (renommage). */
+type ParkConfigUpdatePayload = { id: number; data: UpdateParkConfigPayload }
+
 // ========================
 // PARC INFORMATIQUE
 // ========================
 //
-// Schéma « plan de travail » par franchise : chaque appareil est une
-// ligne SQLite (position x/y + description). Tout utilisateur connecté
-// peut consulter / compléter le parc (niveau "session", comme la
-// documentation). La suppression d'une franchise supprime son parc en
-// cascade (onDelete: Cascade côté schéma + transaction explicite).
+// Schéma « plan de travail » par franchise : une franchise peut posséder
+// plusieurs configurations nommées (ParkConfig), chacune contenant des
+// appareils (ParkDevice : position x/y + description). Tout utilisateur
+// connecté peut consulter / compléter le parc (niveau "session", comme la
+// documentation). La suppression d'une franchise supprime ses configurations
+// et leurs appareils en cascade (onDelete: Cascade côté schéma +
+// transaction explicite).
 
 function fail(error: unknown): { success: false; error: string } {
   return { success: false, error: clientError(error) }
@@ -33,7 +40,7 @@ function cleanString(value: unknown, maxLength: number): string {
 
 /** Nettoie un payload de description d'appareil avant insertion. */
 function sanitizeCreate(payload: CreateParkDevicePayload): {
-  franchiseId: number
+  configId: number
   type: string
   label: string
   brand: string | null
@@ -45,11 +52,11 @@ function sanitizeCreate(payload: CreateParkDevicePayload): {
 } | null {
   if (!payload || typeof payload !== "object") return null
 
-  const franchiseId = payload.franchiseId
+  const configId = payload.configId
   const type = cleanString(payload.type, 100)
   const label = cleanString(payload.label, 200)
 
-  if (!Number.isInteger(franchiseId) || franchiseId <= 0) return null
+  if (!Number.isInteger(configId) || configId <= 0) return null
   if (!type) return null
   if (!label) return null
 
@@ -62,7 +69,7 @@ function sanitizeCreate(payload: CreateParkDevicePayload): {
     typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0
 
   return {
-    franchiseId,
+    configId,
     type,
     label,
     brand: optional(payload.brand, 200),
@@ -106,15 +113,144 @@ function sanitizeUpdate(payload: UpdateParkDevicePayload): UpdateParkDevicePaylo
 }
 
 export function registerParkHandlers() {
-  // Liste des appareils d'une franchise.
-  secureHandle(CHANNELS.PARK_LIST, "session", async (_event, franchiseId: number) => {
+  // ========================
+  // CONFIGURATIONS DE PARC
+  // ========================
+
+  // Liste des configurations de parc d'une franchise (avec nombre d'appareils).
+  secureHandle(CHANNELS.PARK_CONFIG_LIST, "session", async (_event, franchiseId: number) => {
     try {
       if (!Number.isInteger(franchiseId) || franchiseId <= 0) {
         return fail("Identifiant de franchise invalide")
       }
 
-      const devices = await getPrisma().parkDevice.findMany({
+      const configs = await getPrisma().parkConfig.findMany({
         where: { franchiseId },
+        orderBy: { updatedAt: "desc" },
+        include: { _count: { select: { devices: true } } },
+      })
+
+      return ok(
+        configs.map((config) => ({
+          id: config.id,
+          name: config.name,
+          deviceCount: config._count.devices,
+          createdAt: config.createdAt,
+          updatedAt: config.updatedAt,
+          franchiseId: config.franchiseId,
+        })),
+      )
+    } catch (error) {
+      return fail(error)
+    }
+  })
+
+  // Création d'une configuration nommée pour une franchise.
+  secureHandle(CHANNELS.PARK_CONFIG_CREATE, "session", async (_event, payload: CreateParkConfigPayload) => {
+    try {
+      if (!payload || typeof payload !== "object") {
+        return fail("Payload de configuration invalide")
+      }
+
+      const franchiseId = payload.franchiseId
+      const name = cleanString(payload.name, 200)
+
+      if (!Number.isInteger(franchiseId) || franchiseId <= 0) {
+        return fail("Identifiant de franchise invalide")
+      }
+      if (!name) {
+        return fail("Le nom de la configuration est requis")
+      }
+
+      // La franchise doit exister (la cascade s'occupe de la suppression).
+      const franchise = await getPrisma().franchise.findUnique({
+        where: { id: franchiseId },
+        select: { id: true },
+      })
+
+      if (!franchise) {
+        return fail("Franchise introuvable")
+      }
+
+      const config = await getPrisma().parkConfig.create({
+        data: { name, franchiseId },
+      })
+      return ok(config)
+    } catch (error) {
+      return fail(error)
+    }
+  })
+
+  // Renommage d'une configuration.
+  secureHandle(CHANNELS.PARK_CONFIG_UPDATE, "session", async (_event, { id, data: payload }: ParkConfigUpdatePayload) => {
+    try {
+      if (!Number.isInteger(id) || id <= 0) {
+        return fail("Identifiant de configuration invalide")
+      }
+
+      const name = payload ? cleanString(payload.name, 200) : ""
+      if (!name) {
+        return fail("Le nom de la configuration est requis")
+      }
+
+      const config = await getPrisma().parkConfig.findUnique({
+        where: { id },
+        select: { id: true },
+      })
+
+      if (!config) {
+        return fail("Configuration introuvable")
+      }
+
+      const updated = await getPrisma().parkConfig.update({
+        where: { id },
+        data: { name },
+      })
+      return ok(updated)
+    } catch (error) {
+      return fail(error)
+    }
+  })
+
+  // Suppression d'une configuration et de ses appareils (transaction explicite).
+  secureHandle(CHANNELS.PARK_CONFIG_DELETE, "session", async (_event, id: number) => {
+    try {
+      if (!Number.isInteger(id) || id <= 0) {
+        return fail("Identifiant de configuration invalide")
+      }
+
+      const config = await getPrisma().parkConfig.findUnique({
+        where: { id },
+        select: { id: true },
+      })
+
+      if (!config) {
+        return fail("Configuration introuvable")
+      }
+
+      await getPrisma().$transaction([
+        getPrisma().parkDevice.deleteMany({ where: { configId: id } }),
+        getPrisma().parkConfig.delete({ where: { id } }),
+      ])
+      return ok(null)
+    } catch (error) {
+      return fail(error)
+    }
+  })
+
+  // ========================
+  // APPAREILS DE PARC
+  // ========================
+
+  // Liste des appareils d'une configuration.
+  secureHandle(CHANNELS.PARK_LIST, "session", async (_event, configId: number) => {
+    try {
+      if (!Number.isInteger(configId) || configId <= 0) {
+        return fail("Identifiant de configuration invalide")
+      }
+
+      const devices = await getPrisma().parkDevice.findMany({
+        where: { configId },
         orderBy: { id: "asc" },
       })
 
@@ -124,23 +260,23 @@ export function registerParkHandlers() {
     }
   })
 
-  // Ajout d'un appareil au parc d'une franchise.
+  // Ajout d'un appareil à une configuration.
   secureHandle(CHANNELS.PARK_CREATE, "session", async (_event, payload: CreateParkDevicePayload) => {
     try {
       const data = sanitizeCreate(payload)
 
       if (!data) {
-        return fail("Données d'appareil invalides (franchise, type et libellé requis)")
+        return fail("Données d'appareil invalides (configuration, type et libellé requis)")
       }
 
-      // La franchise doit exister (la cascade s'occupe de la suppression).
-      const franchise = await getPrisma().franchise.findUnique({
-        where: { id: data.franchiseId },
+      // La configuration doit exister (la cascade s'occupe de la suppression).
+      const config = await getPrisma().parkConfig.findUnique({
+        where: { id: data.configId },
         select: { id: true },
       })
 
-      if (!franchise) {
-        return fail("Franchise introuvable")
+      if (!config) {
+        return fail("Configuration introuvable")
       }
 
       const device = await getPrisma().parkDevice.create({ data })

@@ -67,7 +67,14 @@ export const CHANNELS = {
   ATTACHMENT_GET: "attachment:get",
   ATTACHMENT_DELETE: "attachment:delete",
 
-  /** Parc informatique (schéma type « plan de travail » par franchise). */
+  /** Configurations de parc informatique nommées (une franchise peut en
+   *  posséder plusieurs). */
+  PARK_CONFIG_LIST: "park:config:list",
+  PARK_CONFIG_CREATE: "park:config:create",
+  PARK_CONFIG_UPDATE: "park:config:update",
+  PARK_CONFIG_DELETE: "park:config:delete",
+
+  /** Parc informatique (schéma type « plan de travail », par configuration). */
   PARK_LIST: "park:list",
   PARK_CREATE: "park:create",
   PARK_UPDATE: "park:update",
@@ -123,9 +130,18 @@ export type AddAttachmentPayload = {
   content: ArrayBuffer
 }
 
-/** Création d'un appareil du parc informatique. */
-export type CreateParkDevicePayload = {
+/** Création d'une configuration de parc informatique (nommée). */
+export type CreateParkConfigPayload = {
   franchiseId: number
+  name: string
+}
+
+/** Renommage d'une configuration de parc. */
+export type UpdateParkConfigPayload = { name: string }
+
+/** Création d'un appareil du parc informatique (rattaché à une config). */
+export type CreateParkDevicePayload = {
+  configId: number
   type: string
   label: string
   brand?: string | null
@@ -205,6 +221,16 @@ export type AttachmentRow = {
   interventionId: number
 }
 
+export type ParkConfigRow = {
+  id: number
+  name: string
+  /** Nombre d'appareils du plan (affiché dans la liste). */
+  deviceCount: number
+  createdAt: string
+  updatedAt: string
+  franchiseId: number
+}
+
 export type ParkDeviceRow = {
   id: number
   type: string
@@ -216,7 +242,7 @@ export type ParkDeviceRow = {
   x: number
   y: number
   createdAt: string
-  franchiseId: number
+  configId: number
 }
 
 // ========================
@@ -266,8 +292,15 @@ export type HubstoreApi = {
     delete: (id: number) => Promise<IpcResponse<null>>
   }
   park: {
-    /** Appareils du parc d'une franchise (donnée : { id: franchiseId }). */
-    list: (franchiseId: number) => Promise<IpcResponse<ParkDeviceRow[]>>
+    /** Configurations de parc d'une franchise (donnée : { id: franchiseId }). */
+    listConfigs: (franchiseId: number) => Promise<IpcResponse<ParkConfigRow[]>>
+    createConfig: (data: CreateParkConfigPayload) => Promise<IpcResponse<ParkConfigRow>>
+    /** Renommage d'une configuration. */
+    updateConfig: (id: number, data: UpdateParkConfigPayload) => Promise<IpcResponse<ParkConfigRow>>
+    /** Suppression d'une configuration et de ses appareils (cascade). */
+    deleteConfig: (id: number) => Promise<IpcResponse<null>>
+    /** Appareils d'une configuration (donnée : { id: configId }). */
+    list: (configId: number) => Promise<IpcResponse<ParkDeviceRow[]>>
     create: (data: CreateParkDevicePayload) => Promise<IpcResponse<ParkDeviceRow>>
     update: (id: number, data: UpdateParkDevicePayload) => Promise<IpcResponse<ParkDeviceRow>>
     delete: (id: number) => Promise<IpcResponse<null>>

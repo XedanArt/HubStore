@@ -25,8 +25,10 @@ SIDEBAR
 SITES :
 - ~~Ajout d'un bloc "Parc informatique" au dessus de la liste des interventions --> implique un champ parc informatique détaillé dans le formulaire de création de site~~
   ✅ Fait le 16.12.2026 sous une autre forme : carte Dashboard « Parcs informatiques » →
-  grille des franchises → vue « Configuration du parc » (ParkPage : canevas drag & drop par
-  franchise + fiche appareil). Le plan « Par Franchise » remplace le plan « par site ».
+  grille des franchises → liste des configurations de parc nommées → canevas drag & drop +
+  fiche appareil (ParkPage en 3 étapes). Le plan « Par Franchise » remplace le plan « par site ».
+  Affinement du 16.12.2026 (2e lot) : une franchise peut posséder plusieurs configurations
+  nommées (modèle ParkConfig, CRUD complet).
 
 ///////////////////////////////////////
 ///////////////////////////////////////

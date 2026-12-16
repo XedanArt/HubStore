@@ -11,14 +11,15 @@
 ## Contenu du contrat
 - Types communs : `Role` (`"ADMIN" | "USER"`), `SessionUser`, `IpcResponse<T>`
   (`{ success, data?, error? }` — enveloppe standard de toutes les réponses).
-- `CHANNELS` : objet `as const` listant les 28 canaux (auth, user, franchise, site,
+- `CHANNELS` : objet `as const` listant les 32 canaux (auth, user, franchise, site,
   intervention, doc, attachment, park). Le type `ChannelName` en découle.
 - Payloads typés : `LoginPayload`, `CreateUserPayload`, `CreateFranchisePayload`,
   `CreateSitePayload`, `InterventionCreatePayload`, `InterventionUpdatePayload`,
-  `AddDocumentPayload`, `AddAttachmentPayload`, `CreateParkDevicePayload`,
-  `UpdateParkDevicePayload`.
+  `AddDocumentPayload`, `AddAttachmentPayload`, `CreateParkConfigPayload`,
+  `UpdateParkConfigPayload`, `CreateParkDevicePayload`, `UpdateParkDevicePayload`.
 - Row types : `UserRow`, `FranchiseRow`, `SiteRow`, `InterventionRow`, `DocumentRow`,
-  `AttachmentRow`, `ParkDeviceRow` (les dates sont typées `string` côté renderer).
+  `AttachmentRow`, `ParkConfigRow`, `ParkDeviceRow` (les dates sont typées `string`
+  côté renderer).
 - `HubstoreApi` : forme exacte de `window.hubstore` (groupes `db`, `auth`, `user`,
   `docs`, `attachments`, `park`).
 
@@ -81,8 +82,18 @@ Validation côté main : mime `image/jpeg`/`image/png` + **magic bytes** vérifi
 aussi retirées du disque).
 
 ## Cas particulier : parc informatique (`park:*`)
-Schéma « plan de travail » par franchise (`ParkDevice` : type, label, marque, modèle,
-n° de série, notes, position x/y). Tous les canaux sont accessibles à tout utilisateur
-connecté (« session »). ⚠️ `park:update` reçoit **un seul argument** enveloppé
+Deux niveaux : `ParkConfig` (une configuration de parc **nommée** par franchise — une
+franchise peut en posséder plusieurs) puis `ParkDevice` (type, label, marque, modèle,
+n° de série, notes, position x/y) rattaché à une configuration. Tous les canaux sont
+accessibles à tout utilisateur connecté (« session »).
+
+- `park:config:list` (donnée : `franchiseId`) → `ParkConfigRow[]` (avec `deviceCount`).
+- `park:config:create` (donnée : `{ franchiseId, name }`) → `ParkConfigRow`.
+- `park:config:update` / `park:config:delete` : enveloppe `{ id, data }` / id simple.
+- `park:list` (donnée : `configId`) → `ParkDeviceRow[]` ; `park:create` envoie un
+  `CreateParkDevicePayload` qui contient désormais `configId` (et non plus `franchiseId`).
+
+⚠️ `park:update` et `park:config:update` reçoivent **un seul argument** enveloppé
 `{ id, data }` (contrainte du wrapper `safeInvoke` qui ne passe qu'un argument) ; le
-preload fait l'enveloppe/dé-envveloppe pour l'appelant via `park.update(id, data)`.
+preload fait l'enveloppe/dé-envveloppe pour l'appelant via `park.update(id, data)` et
+`park.updateConfig(id, data)`.

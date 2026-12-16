@@ -14,8 +14,9 @@ model Franchise {
   code  String
   sites Site[]
 
-  /// Parc informatique de la franchise (schéma « plan de travail »).
-  parkDevices ParkDevice[]
+  /// Configurations de parc informatique de la franchise (une franchise
+  /// peut en posséder plusieurs, chacune nommée).
+  parkConfigs ParkConfig[]
 }
 
 model Site {
@@ -63,8 +64,23 @@ model Attachment {
   intervention   Intervention @relation(fields: [interventionId], references: [id], onDelete: Cascade)
 }
 
-/// Appareil du parc informatique d'une franchise (schéma type « plan de
-/// travail » : position x/y sur le canevas, description libre).
+/// Configuration de parc informatique nommée, rattachée à une franchise
+/// (une franchise peut en posséder plusieurs).
+model ParkConfig {
+  id        Int      @id @default(autoincrement())
+  /// Nom donné par l'utilisateur (ex. « Réseau salle vendeurs »).
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  franchiseId Int
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+
+  devices ParkDevice[]
+}
+
+/// Appareil d'une configuration de parc (schéma type « plan de travail » :
+/// position x/y sur le canevas, description libre).
 model ParkDevice {
   id    Int    @id @default(autoincrement())
   /// Type métier : Switch, Serveur, PC Client, etc.
@@ -83,8 +99,8 @@ model ParkDevice {
 
   createdAt DateTime @default(now())
 
-  franchiseId Int
-  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  configId Int
+  config   ParkConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
 }
 
 /// Documentation PDF stockée hors base (fichiers dans userData/docs/).

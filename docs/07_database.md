@@ -24,10 +24,14 @@
   `userData/attachments/intervention-{interventionId}/att-{attachmentId}.{ext}`
   (voir `src/main/ipc/attachments.ts`). Migration
   `add_attachment_park_device` (16.12.2026).
+- `ParkConfig` : id, name, createdAt, updatedAt,
+  `franchiseId` → Franchise (`onDelete: Cascade`) — une
+  configuration de parc **nommée** (vue « Parcs informatiques »). Une franchise peut en
+  posséder plusieurs. Migration `add_park_config` (16.12.2026).
 - `ParkDevice` : id, type, label, brand?, model?, serialNumber?, notes?, x, y, createdAt,
-  `franchiseId` → Franchise (`onDelete: Cascade`) — un appareil positionné sur le « plan de
-  travail » d'une franchise (vue « Parcs informatiques »). Migration
-  `add_attachment_park_device` (16.12.2026).
+  `configId` → ParkConfig (`onDelete: Cascade`) — un appareil positionné sur le « plan de
+  travail » d'une configuration. Migration `add_attachment_park_device` (16.12.2026),
+  rattaché à la config via migration `add_park_config` (16.12.2026).
 
 ### Relations
 - `Document` n'a aucune relation : entité autonome (pas de clé étrangère).
@@ -37,7 +41,10 @@
 - `Intervention 1—N Attachment` : `onDelete: Cascade` — supprimer une intervention retire ses
   pièces jointes ; le nettoyage du disque est best-effort côté main
   (`deleteAttachmentFilesForInterventions`).
-- `Franchise 1—N ParkDevice` : `onDelete: Cascade` — supprimer une franchise vide son parc.
+- `Franchise 1—N ParkConfig` : `onDelete: Cascade` — supprimer une franchise vide ses
+  configurations de parc (et donc, en cascade, leurs appareils).
+- `ParkConfig 1—N ParkDevice` : `onDelete: Cascade` — supprimer une configuration retire
+  ses appareils.
 - `User 1—N Intervention` (créateur) : `onDelete: SetNull` — la suppression d'un compte
   conserve l'intervention mais détache le créateur.
 - `role` est une simple chaîne côté schéma (pas d'enum Prisma) — la contrainte ROLE est

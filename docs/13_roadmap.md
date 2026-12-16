@@ -44,6 +44,8 @@ cette liste ici, la mettre à jour à sa source.
   Dashboard (pas via la Sidebar, comme prévu initialement).
 - ~~Parc informatique (inventaire matériel).~~ ✅ Fait le 16.12.2026 (via carte Dashboard →
   ParkPage ; le plan « Par Franchise » remplace le plan « par site » prévu initialement).
+  Affiné le 16.12.2026 : configurations de parc **nommées** par franchise
+  (`ParkConfig` : liste, création, renommage, suppression) au lieu d'un plan unique.
 - ~~Consolidation du doublon `pages/` vs `views/` côté renderer.~~ ✅ Fait le 15.12.2026 (`pages/` supprimé).
 - ~~Suppression du dead code (`src/main/auth.ts`, `src/main/ipc/franchise.ts`).~~ ✅ Fait le 15.12.2026.
 - Packaging binaire (premier test `electron-builder` complet — voir `10_build_and_release.md`).

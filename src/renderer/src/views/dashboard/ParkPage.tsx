@@ -19,7 +19,7 @@ import {
 import { useFranchiseStore } from "../../store/franchise.store"
 import type { Franchise } from "../../store/franchise.store"
 import { useParkStore } from "../../store/park.store"
-import type { ParkDeviceRow } from "../../../../shared/ipc"
+import type { ParkConfigRow, ParkDeviceRow } from "../../../../shared/ipc"
 
 // =========================
 // CATALOGUE DES TYPES D'APPAREILS (barre d'outils)
@@ -51,8 +51,13 @@ export default function ParkPage() {
   const { franchises, loadFranchises } = useFranchiseStore()
   const {
     devices,
+    configs,
     loading,
     error,
+    loadConfigs,
+    createConfig,
+    updateConfig,
+    deleteConfig,
     loadDevices,
     addDevice,
     updateDevice,
@@ -61,8 +66,15 @@ export default function ParkPage() {
   } = useParkStore()
 
   const [selected, setSelected] = useState<Franchise | null>(null)
+  /** Configuration de parc ouverte dans le canevas (étape 3). */
+  const [activeConfig, setActiveConfig] = useState<ParkConfigRow | null>(null)
   const [editing, setEditing] = useState<ParkDeviceRow | null>(null)
   const [dragOffset, setDragOffset] = useState<{ id: number; x: number; y: number } | null>(null)
+  /** Invite de saisie d'un nom de configuration (création/renommage).
+   *  Remplace window.prompt, non fiable dans Electron. */
+  const [namePrompt, setNamePrompt] = useState<
+    null | { mode: "create"; config: null } | { mode: "rename"; config: ParkConfigRow }
+  >(null)
 
   const canvasRef = useRef<HTMLDivElement>(null)
   /** Type d'appareil en cours d'ajout — ouvre sa fiche dès que la ligne est connue. */
@@ -93,12 +105,18 @@ export default function ParkPage() {
 
   const openFranchise = (franchise: Franchise) => {
     setSelected(franchise)
-    void loadDevices(franchise.id)
+    void loadConfigs(franchise.id)
   }
 
   const backToList = () => {
     setSelected(null)
+    setActiveConfig(null)
     reset()
+  }
+
+  /** Retour de l'étape 3 (canevas) vers l'étape 2 (liste des configs). */
+  const backToConfigs = () => {
+    setActiveConfig(null)
   }
 
   // =========================
@@ -158,7 +176,205 @@ export default function ParkPage() {
   }
 
   // =========================
-  // ÉTAPE 2 — CONFIGURATION DU PARC
+  // ÉTAPE 2 — LISTE DES CONFIGURATIONS DE PARC
+  // =========================
+  /** Ouvre l'invite de nommage pour une nouvelle configuration. */
+  const openCreateConfigPrompt = () => {
+    setNamePrompt({ mode: "create", config: null })
+  }
+
+  /** Ouvre l'invite de nommage pour renommer une configuration. */
+  const openRenameConfigPrompt = (config: ParkConfigRow) => {
+    setNamePrompt({ mode: "rename", config })
+  }
+
+  /** Valide l'invite de nommage : crée (et ouvre le canevas) ou renomme
+   *  selon le mode. */
+  const confirmNamePrompt = async (name: string) => {
+    const trimmed = name.trim()
+    const prompt = namePrompt
+    setNamePrompt(null)
+    if (!prompt || !trimmed) return
+
+    if (prompt.mode === "create") {
+      const created = await createConfig(trimmed)
+      if (!created) return
+
+      // Ouvre directement le canevas de la configuration fraîchement créée.
+      setActiveConfig(created)
+      void loadDevices(created.id)
+    } else {
+      await updateConfig(prompt.config.id, trimmed)
+    }
+  }
+
+  const handleDeleteConfig = async (config: ParkConfigRow) => {
+    const confirmed = window.confirm(
+      `Supprimer la configuration « ${config.name} » et ses ${config.deviceCount} appareil(s) ?`,
+    )
+    if (!confirmed) return
+    await deleteConfig(config.id)
+  }
+
+  if (!activeConfig) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={backToList}
+            className="
+              px-4 py-2 rounded-lg
+
+              bg-surface-base
+              border border-border-base
+
+              shadow-sm hover:shadow-lg
+              hover:-translate-y-1 transform
+              hover:bg-surface-hover
+
+              transition
+            "
+          >
+            <ArrowLeft size={16} className="inline mr-2" />
+            Retour
+          </button>
+
+          <div>
+            <h1 className="text-2xl font-semibold">
+              Parcs informatiques — {selected.name}
+            </h1>
+            <p className="text-text-secondary">
+              Configurations de parc de la franchise : ouvrez un plan
+              existant, renommez-le, supprimez-le ou créez-en une nouvelle.
+            </p>
+          </div>
+        </div>
+
+        {error && (
+          <div className="p-4 rounded-xl border border-border-base bg-surface-base text-text-secondary">
+            {error}
+          </div>
+        )}
+
+        {loading && configs.length === 0 ? (
+          <div className="p-6 rounded-xl bg-surface-base border border-border-base">
+            <p className="text-text-secondary">Chargement…</p>
+          </div>
+        ) : configs.length === 0 ? (
+          <div className="p-6 rounded-xl bg-surface-base border border-border-base">
+            <p className="text-text-secondary">
+              Aucune configuration pour cette franchise. Créez la première
+              avec le bouton ci-dessous.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {configs.map(config => (
+              <div
+                key={config.id}
+                className="
+                  flex flex-col p-5 rounded-xl
+
+                  bg-surface-base
+                  border border-border-base
+
+                  shadow-sm hover:shadow-lg
+                  transition
+                "
+              >
+                <h2 className="text-lg font-semibold mb-1">{config.name}</h2>
+                <p className="text-sm text-text-secondary">
+                  {config.deviceCount} appareil(s) · mise à jour le{" "}
+                  {new Date(config.updatedAt).toLocaleDateString("fr-FR")}
+                </p>
+
+                <div className="flex flex-wrap gap-2 mt-4">
+                  <button
+                    onClick={() => {
+                      setActiveConfig(config)
+                      void loadDevices(config.id)
+                    }}
+                    className="
+                      px-4 py-2 rounded-lg
+                      bg-blue-500/15 text-blue-400
+                      border border-blue-500/20
+                      hover:bg-blue-500/25
+                      transition
+                    "
+                  >
+                    Ouvrir le plan
+                  </button>
+
+                  <button
+                    onClick={() => openRenameConfigPrompt(config)}
+                    className="
+                      px-4 py-2 rounded-lg
+                      bg-surface-base
+                      border border-border-base
+                      hover:bg-surface-hover
+                      transition
+                    "
+                  >
+                    Renommer
+                  </button>
+
+                  <button
+                    onClick={() => void handleDeleteConfig(config)}
+                    className="
+                      px-4 py-2 rounded-lg
+                      bg-red-500/15 text-red-400
+                      border border-red-500/20
+                      hover:bg-red-500/25
+                      transition
+                    "
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <button
+          onClick={openCreateConfigPrompt}
+          className="
+            px-4 py-2 rounded-lg
+            bg-blue-500/15 text-blue-400
+            border border-blue-500/20
+            hover:bg-blue-500/25
+            transition
+          "
+        >
+          + Nouvelle configuration
+        </button>
+
+        {namePrompt && (
+          <NamePromptDialog
+            title={
+              namePrompt.mode === "create"
+                ? "Nouvelle configuration"
+                : "Renommer la configuration"
+            }
+            placeholder="Ex. « Réseau salle vendeurs »"
+            initialValue={
+              namePrompt.mode === "rename" ? namePrompt.config.name : ""
+            }
+            confirmLabel={
+              namePrompt.mode === "create"
+                ? "Créer et ouvrir le plan"
+                : "Renommer"
+            }
+            onConfirm={name => void confirmNamePrompt(name)}
+            onClose={() => setNamePrompt(null)}
+          />
+        )}
+      </div>
+    )
+  }
+
+  // =========================
+  // ÉTAPE 3 — CONFIGURATION DU PARC (canevas)
   // =========================
   const handleAddDevice = async (type: string, label: string) => {
     // Position en cascade pour ne pas superposer les appareils.
@@ -166,7 +382,7 @@ export default function ParkPage() {
     const y = 24 + Math.floor(devices.length / 6) * 32
 
     pendingNewType.current = type
-    await addDevice({ franchiseId: selected.id, type, label, x, y })
+    await addDevice({ configId: activeConfig.id, type, label, x, y })
   }
 
   const startDrag = (event: React.MouseEvent, device: ParkDeviceRow) => {
@@ -222,7 +438,7 @@ export default function ParkPage() {
       {/* HEADER */}
       <div className="flex items-center gap-4">
         <button
-          onClick={backToList}
+          onClick={backToConfigs}
           className="
             px-4 py-2 rounded-lg
 
@@ -242,11 +458,11 @@ export default function ParkPage() {
 
         <div>
           <h1 className="text-2xl font-semibold">
-            Configuration du parc — {selected.name}
+            Configuration du parc — {activeConfig.name}
           </h1>
           <p className="text-text-secondary">
-            Glissez les appareils sur le plan ; cliquez dessus pour les
-            décrire.
+            Franchise {selected.name} · glissez les appareils sur le plan ;
+            cliquez dessus pour les décrire.
           </p>
         </div>
       </div>
@@ -387,6 +603,96 @@ export default function ParkPage() {
           onClose={() => setEditing(null)}
         />
       )}
+    </div>
+  )
+}
+
+// =========================
+// BOÎTE DE DIALOGUE : nom de configuration (création / renommage)
+// =========================
+function NamePromptDialog({
+  title,
+  placeholder,
+  initialValue,
+  confirmLabel,
+  onConfirm,
+  onClose,
+}: {
+  title: string
+  placeholder: string
+  initialValue: string
+  confirmLabel: string
+  onConfirm: (name: string) => void
+  onClose: () => void
+}) {
+  const [name, setName] = useState(initialValue)
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+      onClick={onClose}
+    >
+      <div
+        className="
+          w-full max-w-md p-6 space-y-4 rounded-xl
+
+          bg-surface-base
+          border border-border-base
+        "
+        onClick={event => event.stopPropagation()}
+      >
+        <div>
+          <h2 className="text-xl font-semibold">{title}</h2>
+          <p className="text-sm text-text-secondary">
+            Saisissez un nom pour identifier cette configuration de parc.
+          </p>
+        </div>
+
+        <div>
+          <label className="text-sm font-medium">Nom *</label>
+          <input
+            className="w-full mt-1 p-2 rounded bg-surface-hover border border-border-base"
+            value={name}
+            placeholder={placeholder}
+            autoFocus
+            onChange={event => setName(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === "Enter" && name.trim()) {
+                onConfirm(name)
+              }
+            }}
+          />
+        </div>
+
+        <div className="flex justify-end gap-3 pt-2">
+          <button
+            onClick={onClose}
+            className="
+              px-4 py-2 rounded-lg
+              bg-surface-base
+              border border-border-base
+              hover:bg-surface-hover
+              transition
+            "
+          >
+            Annuler
+          </button>
+          <button
+            disabled={!name.trim()}
+            onClick={() => onConfirm(name)}
+            className="
+              px-4 py-2 rounded-lg
+              bg-blue-500/15 text-blue-400
+              border border-blue-500/20
+              hover:bg-blue-500/25
+              disabled:opacity-50 disabled:cursor-not-allowed
+              transition
+            "
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
