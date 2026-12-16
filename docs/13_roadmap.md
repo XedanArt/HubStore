@@ -3,16 +3,19 @@
 La source de vérité des priorités produit est `docs/changelogs/roadmap.md` : **ne pas dupliquer**
 cette liste ici, la mettre à jour à sa source.
 
-## Fonctionnalités présentes (au 15.12.2026)
+## Fonctionnalités présentes (au 16.12.2026)
 - Se connecter (authentification, RBAC ADMIN/USER).
 - Créer des entrées : Franchise, Site, Intervention.
 - Résoudre des interventions laissées en attente.
-- Accès à la vue Dashboard : cartes « Interventions » et « Documentation » pour tous ;
-  cartes ADMIN « Gérer les utilisateurs », « Gestion des entrées » (suppressions en cascade)
-  et « Logs » (vue stub, contenu à venir).
+- Supprimer une documentation PDF (liste des documents).
+- Pièces jointes sur les interventions (jpeg/png, 10 Mo max, vérifiées par signature).
+- Parcs informatiques : canevas d'appareils par franchise (vue « Configuration du parc »).
+- Accès à la vue Dashboard : cartes « Interventions », « Documentation » et « Parcs
+  informatiques » pour tous ; cartes ADMIN « Gérer les utilisateurs », « Gestion des entrées »
+  (suppressions en cascade) et « Logs » (vue stub, contenu à venir).
 - Boutons dans le Header : Accueil, Actualisation, thème clair/sombre.
 
-## État des principaux items (au 15.12.2026)
+## État des principaux items (au 16.12.2026)
 
 ### Fait ✅
 - **Auth / RBAC** : login bcrypt, sessions en mémoire, `user:*` réservé ADMIN,
@@ -25,16 +28,22 @@ cette liste ici, la mettre à jour à sa source.
   « Gestion des entrées » avec suppressions en cascade franchise → sites → interventions
   (transactions Prisma côté main, canaux ADMIN) ; carte « Logs » branchée sur la vue stub.
 - **Documentation (PDF)** : bouton dans le Dashboard → liste des documents, ajout de PDF,
-  visionneuse intégrée (partiel : la roadmap prévoyait un bloc dans la Sidebar).
+  suppression, visionneuse intégrée (partiel : la roadmap prévoyait un bloc dans la Sidebar).
+- **Pièces jointes interventions (16.12.2026)** : jpeg/png uniquement, validées par magic
+  bytes côté main, 10 Mo max, stockage hors base, nettoyage disque sur suppression en cascade.
+- **Parcs informatiques (16.12.2026)** : carte Dashboard → grille des franchises → vue
+  « Configuration du parc » (canevas drag & drop, barre d'outils, fiche appareil). Accessible
+  à tout utilisateur connecté (partiel : la roadmap prévoyait un bloc « Parc informatique »
+  au-dessus de la liste des interventions d'un site).
 
 ### À faire 📋
-- Pièces jointes sur les interventions.
 - Notifications.
 - Synchronisation distante (multi-sites / multi-postes).
 - Blocs Rendez-vous / Urgence dans l'UI.
 - ~~Blocs Documentation dans l'UI~~ ⚠️ Partiellement fait le 15.12.2026 : accès via carte
   Dashboard (pas via la Sidebar, comme prévu initialement).
-- Parc informatique (inventaire matériel).
+- ~~Parc informatique (inventaire matériel).~~ ✅ Fait le 16.12.2026 (via carte Dashboard →
+  ParkPage ; le plan « Par Franchise » remplace le plan « par site » prévu initialement).
 - ~~Consolidation du doublon `pages/` vs `views/` côté renderer.~~ ✅ Fait le 15.12.2026 (`pages/` supprimé).
 - ~~Suppression du dead code (`src/main/auth.ts`, `src/main/ipc/franchise.ts`).~~ ✅ Fait le 15.12.2026.
 - Packaging binaire (premier test `electron-builder` complet — voir `10_build_and_release.md`).

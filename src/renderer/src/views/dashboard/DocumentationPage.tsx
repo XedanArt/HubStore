@@ -25,6 +25,7 @@ export default function DocumentationPage() {
     addDocument,
     openDocument,
     closeViewer,
+    deleteDocument,
   } = useDocumentStore()
 
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -180,23 +181,48 @@ export default function DocumentationPage() {
                 {formatSize(doc.size)} · ajouté le {formatDate(doc.createdAt)}
               </p>
 
-              <button
-                onClick={() => openDocument(doc)}
-                className="
-                  px-4 py-2 rounded-lg
+              <div className="flex gap-3">
+                <button
+                  onClick={() => openDocument(doc)}
+                  className="
+                    px-4 py-2 rounded-lg
 
-                  bg-surface-base
-                  border border-border-base
+                    bg-surface-base
+                    border border-border-base
 
-                  shadow-sm hover:shadow-lg
-                  hover:-translate-y-1 transform
-                  hover:bg-surface-hover
+                    shadow-sm hover:shadow-lg
+                    hover:-translate-y-1 transform
+                    hover:bg-surface-hover
 
-                  transition
-                "
-              >
-                Consulter
-              </button>
+                    transition
+                  "
+                >
+                  Consulter
+                </button>
+
+                <button
+                  onClick={() => {
+                    if (window.confirm(`Supprimer la documentation « ${doc.title} » ?`)) {
+                      void deleteDocument(doc.id)
+                    }
+                  }}
+                  className="
+                    px-4 py-2 rounded-lg
+
+                    bg-red-500/15
+                    text-red-400
+                    border border-red-500/20
+
+                    shadow-sm hover:shadow-lg
+                    hover:-translate-y-1 transform
+                    hover:bg-red-500/25
+
+                    transition
+                  "
+                >
+                  Supprimer
+                </button>
+              </div>
             </div>
           ))}
         </div>

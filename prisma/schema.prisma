@@ -13,6 +13,9 @@ model Franchise {
   name  String
   code  String
   sites Site[]
+
+  /// Parc informatique de la franchise (schéma « plan de travail »).
+  parkDevices ParkDevice[]
 }
 
 model Site {
@@ -41,6 +44,47 @@ model Intervention {
 
   createdById Int?
   createdBy   User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  /// Pièces jointes (screenshots jpeg/png stockés hors base, dans
+  /// {userData}/attachments/intervention-{id}/).
+  attachments Attachment[]
+}
+
+/// Pièce jointe d'une intervention (screenshot jpeg/png). Comme pour les
+/// documents, seul le binaire vit sur le disque : cette table conserve
+/// les métadonnées.
+model Attachment {
+  id      Int      @id @default(autoincrement())
+  mime    String
+  size    Int
+  createdAt DateTime @default(now())
+
+  interventionId Int
+  intervention   Intervention @relation(fields: [interventionId], references: [id], onDelete: Cascade)
+}
+
+/// Appareil du parc informatique d'une franchise (schéma type « plan de
+/// travail » : position x/y sur le canevas, description libre).
+model ParkDevice {
+  id    Int    @id @default(autoincrement())
+  /// Type métier : Switch, Serveur, PC Client, etc.
+  type  String
+  /// Libellé affiché sur le canevas.
+  label String
+
+  brand        String?
+  model        String?
+  serialNumber String?
+  notes        String?
+
+  /// Position sur le plan de travail (pixels).
+  x Int @default(0)
+  y Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  franchiseId Int
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
 }
 
 /// Documentation PDF stockée hors base (fichiers dans userData/docs/).

@@ -21,6 +21,7 @@ type DocumentState = {
   addDocument: (file: File) => Promise<void>
   openDocument: (doc: DocumentRow) => Promise<void>
   closeViewer: () => void
+  deleteDocument: (id: number) => Promise<void>
 }
 
 function formatError(error: unknown): string {
@@ -77,5 +78,18 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       URL.revokeObjectURL(viewing.url)
     }
     set({ viewing: null })
+  },
+
+  deleteDocument: async (id) => {
+    const { viewing } = get()
+    if (viewing?.id === id) {
+      URL.revokeObjectURL(viewing.url)
+    }
+    try {
+      await DocumentService.delete(id)
+      await get().loadDocuments()
+    } catch (error) {
+      set({ error: formatError(error) })
+    }
   },
 }))

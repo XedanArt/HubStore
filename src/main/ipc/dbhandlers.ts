@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs"
 import { getPrisma } from "../database.js"
 import { secureHandle, clientError } from "../security.js"
+import { deleteAttachmentFilesForInterventions } from "./attachments.js"
 import {
   CHANNELS,
   type CreateUserPayload,
@@ -254,6 +255,15 @@ export function registerDbHandlers() {
         return fail("Identifiant de franchise invalide")
       }
 
+      // Collecte des interventions impactées AVANT suppression, pour
+      // pouvoir nettoyer leurs fichiers pièces jointes APRÈS commit.
+      const impactedInterventionIds = await getPrisma().intervention
+        .findMany({
+          where: { site: { franchiseId: id } },
+          select: { id: true },
+        })
+        .then((rows) => rows.map((r) => r.id))
+
       await getPrisma().$transaction(async (tx) => {
         const sites = await tx.site.findMany({
           where: { franchiseId: id },
@@ -270,6 +280,8 @@ export function registerDbHandlers() {
         await tx.franchise.delete({ where: { id } })
       })
 
+      await deleteAttachmentFilesForInterventions(impactedInterventionIds)
+
       return ok(null)
     } catch (error) {
       return fail(error)
@@ -282,10 +294,16 @@ export function registerDbHandlers() {
         return fail("Identifiant de site invalide")
       }
 
+      const impactedInterventionIds = await getPrisma().intervention
+        .findMany({ where: { siteId: id }, select: { id: true } })
+        .then((rows) => rows.map((r) => r.id))
+
       await getPrisma().$transaction(async (tx) => {
         await tx.intervention.deleteMany({ where: { siteId: id } })
         await tx.site.delete({ where: { id } })
       })
+
+      await deleteAttachmentFilesForInterventions(impactedInterventionIds)
 
       return ok(null)
     } catch (error) {
@@ -300,6 +318,8 @@ export function registerDbHandlers() {
       }
 
       await getPrisma().intervention.delete({ where: { id } })
+
+      await deleteAttachmentFilesForInterventions([id])
 
       return ok(null)
     } catch (error) {

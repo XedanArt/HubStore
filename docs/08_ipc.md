@@ -11,14 +11,16 @@
 ## Contenu du contrat
 - Types communs : `Role` (`"ADMIN" | "USER"`), `SessionUser`, `IpcResponse<T>`
   (`{ success, data?, error? }` — enveloppe standard de toutes les réponses).
-- `CHANNELS` : objet `as const` listant les 19 canaux (auth, user, franchise, site,
-  intervention, doc). Le type `ChannelName` en découle.
+- `CHANNELS` : objet `as const` listant les 28 canaux (auth, user, franchise, site,
+  intervention, doc, attachment, park). Le type `ChannelName` en découle.
 - Payloads typés : `LoginPayload`, `CreateUserPayload`, `CreateFranchisePayload`,
   `CreateSitePayload`, `InterventionCreatePayload`, `InterventionUpdatePayload`,
-  `AddDocumentPayload`.
-- Row types : `UserRow`, `FranchiseRow`, `SiteRow`, `InterventionRow`, `DocumentRow`
-  (les dates sont typées `string` côté renderer).
-- `HubstoreApi` : forme exacte de `window.hubstore` (groupes `db`, `auth`, `user`, `docs`).
+  `AddDocumentPayload`, `AddAttachmentPayload`, `CreateParkDevicePayload`,
+  `UpdateParkDevicePayload`.
+- Row types : `UserRow`, `FranchiseRow`, `SiteRow`, `InterventionRow`, `DocumentRow`,
+  `AttachmentRow`, `ParkDeviceRow` (les dates sont typées `string` côté renderer).
+- `HubstoreApi` : forme exacte de `window.hubstore` (groupes `db`, `auth`, `user`,
+  `docs`, `attachments`, `park`).
 
 ## Flux d'un appel typique
 ```
@@ -68,3 +70,19 @@ structured clone d'Electron, binaire compris. Côté renderer, le store crée un
 (`URL.createObjectURL`) affichée dans une `<iframe>` (viewer PDF natif de Chromium) et la
 **révoque** (`URL.revokeObjectURL`) à la fermeture de la visionneuse. Ne jamais stocker de
 binaire en base : métadonnées en BDD + fichier sur disque (voir `src/main/ipc/docs.ts`).
+`doc:delete` supprime la métadonnée **et** le fichier disque.
+
+## Cas particulier : pièces jointes d'interventions (jpeg/png)
+Même principe que les documents : métadonnées Prisma (`Attachment`), binaires hors base dans
+`{userData}/attachments/intervention-{id}/att-{id}.{ext}` (voir `src/main/ipc/attachments.ts`).
+Validation côté main : mime `image/jpeg`/`image/png` + **magic bytes** vérifiés, taille max
+10 Mo. Le nettoyage disque est branché dans les suppressions en cascade de `dbhandlers.ts`
+(suppression d'une franchise ou d'un site → les pièces jointes de leurs interventions sont
+aussi retirées du disque).
+
+## Cas particulier : parc informatique (`park:*`)
+Schéma « plan de travail » par franchise (`ParkDevice` : type, label, marque, modèle,
+n° de série, notes, position x/y). Tous les canaux sont accessibles à tout utilisateur
+connecté (« session »). ⚠️ `park:update` reçoit **un seul argument** enveloppé
+`{ id, data }` (contrainte du wrapper `safeInvoke` qui ne passe qu'un argument) ; le
+preload fait l'enveloppe/dé-envveloppe pour l'appelant via `park.update(id, data)`.

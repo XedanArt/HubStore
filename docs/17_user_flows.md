@@ -40,7 +40,33 @@
 - Les cascades sont faites en `$transaction` côté main : tout ou rien, rollback atomique.
 - La vue « Logs » (carte Dashboard) est un stub : contenu à implémenter plus tard.
 
-## 5. Rafraîchissement des données
+## 5. Documentation PDF : consultation, ajout, suppression
+- Vue `DocumentationPage` (carte Dashboard « Documentation », accessible à tout utilisateur
+  connecté) : liste des documents, ajout d'un PDF (`doc:add`), consultation via une visionneuse
+  intégrée (`doc:get` → Blob URL → `<iframe>`, révoquée à la fermeture).
+- Suppression (« pour quand l'on se trompe ») : `doc:delete` retire la métadonnée **et** le
+  fichier disque `userData/docs/doc-{id}.pdf`.
+
+## 6. Pièces jointes d'intervention (jpeg/png)
+- Vue `InterventionPage` : section « Pièces jointes » — sélection multiple de fichiers
+  jpeg/png, envoi via `attachment:add` (le main valide mime **et** signature binaire, 10 Mo
+  max par fichier).
+- Vignettes affichées via `attachment:get` (Blob URL), lightbox au clic, suppression via
+  `attachment:delete` (métadonnée + fichier disque).
+- Supprimer une intervention (ou une franchise/site en cascade) retire aussi ses pièces
+  jointes, métadonnées **et** fichiers disque.
+
+## 7. Parcs informatiques
+- Carte Dashboard « Parcs informatiques » (accessible à tout utilisateur connecté —
+  décision à valider comme `doc:*`) → grille des franchises.
+- Clic sur une franchise → vue « Configuration du parc » (`ParkPage`) : canevas central,
+  barre d'outils à droite (Switch, Baie de brassage, Serveur, PC Client, Dispatch, Borne,
+  Box, Boîtier Cisco/Meraki, Écran…), drag & drop des appareils, persistance au drop
+  (`park:create`), fiche appareil en boîte de dialogue (marque, modèle, n° série, notes,
+  `park:update` / `park:delete`).
+- Supprimer une franchise vide son parc (`Franchise 1—N ParkDevice`, cascade).
+
+## 8. Rafraîchissement des données
 - Header → bouton « Actualiser » : `loadFranchises` + `loadSites` + `loadInterventions`.
 - Il n'y a pas de temps réel / sync : les listes se rechargent par refetch complet
   (volumes petits, simplicité d'abord — voir `14_decisions.md`).
@@ -56,3 +82,6 @@
 | Supprimer le dernier ADMIN | ❌ | ❌ (verrou) |
 | Supprimer franchises/sites/interventions (cascade) | ❌ | ✅ |
 | Consulter/ajouter une documentation PDF | ✅ | ✅ |
+| Supprimer une documentation PDF | ✅ | ✅ |
+| Pièces jointes d'intervention (jpeg/png) | ✅ | ✅ |
+| Parcs informatiques | ✅ | ✅ |

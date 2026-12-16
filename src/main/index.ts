@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url"
 import { registerDbHandlers } from "./ipc/dbhandlers.js"
 import { registerAuthHandlers } from "./ipc/auth.js"
 import { registerDocsHandlers } from "./ipc/docs.js"
+import { registerAttachmentHandlers } from "./ipc/attachments.js"
+import { registerParkHandlers } from "./ipc/park.js"
 import { initDatabase } from "./database.js"
 
 const __filename = fileURLToPath(import.meta.url)
@@ -67,6 +69,8 @@ async function bootstrap() {
   registerDbHandlers()
   registerAuthHandlers()
   registerDocsHandlers()
+  registerAttachmentHandlers()
+  registerParkHandlers()
 
   createWindow()
 

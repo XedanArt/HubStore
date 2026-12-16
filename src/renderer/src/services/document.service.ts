@@ -31,4 +31,12 @@ export const DocumentService = {
 
     return res.data as ArrayBuffer
   },
+
+  async delete(id: number): Promise<void> {
+    const res = await window.hubstore.docs.deleteDocument(id)
+
+    if (!res.success) {
+      throw new Error(res.error || "Erreur lors de la suppression du document")
+    }
+  },
 }

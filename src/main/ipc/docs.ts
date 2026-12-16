@@ -144,4 +144,34 @@ export function registerDocsHandlers() {
       return fail(error)
     }
   })
+
+  // Suppression d'une documentation : métadonnées puis fichier disque.
+  secureHandle(CHANNELS.DOC_DELETE, "session", async (_event, id: number) => {
+    try {
+      if (!Number.isInteger(id) || id <= 0) {
+        return fail("Identifiant de document invalide")
+      }
+
+      const document = await getPrisma().document.findUnique({
+        where: { id },
+        select: { id: true },
+      })
+
+      if (!document) {
+        return fail("Document introuvable")
+      }
+
+      // 1. Métadonnées d'abord : si la ligne disparaît, le document est
+      //    supprimé du point de vue de l'application.
+      await getPrisma().document.delete({ where: { id } })
+
+      // 2. Fichier disque ensuite (best effort : un fichier orphelin est
+      //    sans conséquence fonctionnelle).
+      await fs.rm(docPath(id), { force: true }).catch(() => {})
+
+      return ok(null)
+    } catch (error) {
+      return fail(error)
+    }
+  })
 }

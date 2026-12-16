@@ -1,7 +1,10 @@
 import { contextBridge, ipcRenderer } from "electron"
 import {
   CHANNELS,
+  type AddAttachmentPayload,
   type AddDocumentPayload,
+  type AttachmentRow,
+  type CreateParkDevicePayload,
   type CreateUserPayload,
   type CreateFranchisePayload,
   type CreateSitePayload,
@@ -13,8 +16,10 @@ import {
   type InterventionUpdatePayload,
   type InterventionRow,
   type LoginPayload,
+  type ParkDeviceRow,
   type SessionUser,
   type SiteRow,
+  type UpdateParkDevicePayload,
   type UserRow,
 } from "../shared/ipc.js"
 
@@ -81,6 +86,35 @@ const docsApi = {
   addDocument: (data: AddDocumentPayload) => safeInvoke<DocumentRow>(CHANNELS.DOC_ADD, data),
 
   getDocument: (id: number) => safeInvoke<ArrayBuffer>(CHANNELS.DOC_GET, id),
+
+  deleteDocument: (id: number) => safeInvoke<null>(CHANNELS.DOC_DELETE, id),
+}
+
+// ========================
+// ATTACHMENTS API (pièces jointes jpeg/png des interventions)
+// ========================
+const attachmentsApi = {
+  list: (interventionId: number) => safeInvoke<AttachmentRow[]>(CHANNELS.ATTACHMENT_LIST, interventionId),
+
+  add: (data: AddAttachmentPayload) => safeInvoke<AttachmentRow>(CHANNELS.ATTACHMENT_ADD, data),
+
+  get: (id: number) => safeInvoke<ArrayBuffer>(CHANNELS.ATTACHMENT_GET, id),
+
+  delete: (id: number) => safeInvoke<null>(CHANNELS.ATTACHMENT_DELETE, id),
+}
+
+// ========================
+// PARK API (parc informatique par franchise)
+// ========================
+const parkApi = {
+  list: (franchiseId: number) => safeInvoke<ParkDeviceRow[]>(CHANNELS.PARK_LIST, franchiseId),
+
+  create: (data: CreateParkDevicePayload) => safeInvoke<ParkDeviceRow>(CHANNELS.PARK_CREATE, data),
+
+  update: (id: number, data: UpdateParkDevicePayload) =>
+    safeInvoke<ParkDeviceRow>(CHANNELS.PARK_UPDATE, { id, data }),
+
+  delete: (id: number) => safeInvoke<null>(CHANNELS.PARK_DELETE, id),
 }
 
 // ========================
@@ -91,6 +125,8 @@ const api: HubstoreApi = {
   auth: authApi,
   user: userApi,
   docs: docsApi,
+  attachments: attachmentsApi,
+  park: parkApi,
 }
 
 contextBridge.exposeInMainWorld("hubstore", api)

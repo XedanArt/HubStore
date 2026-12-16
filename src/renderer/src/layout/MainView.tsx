@@ -15,6 +15,7 @@ import ManagePage from "../views/dashboard/ManagePage"
 import InterventionsPage from "../views/dashboard/InterventionsPage"
 import LogsPage from "../views/dashboard/LogsPage"
 import DocumentationPage from "../views/dashboard/DocumentationPage"
+import ParkPage from "../views/dashboard/ParkPage"
 
 export default function MainView() {
   const { selectedFranchise, selectedSite } = useFranchiseStore()
@@ -84,6 +85,12 @@ export default function MainView() {
       // =========================
       case "docs":
         return <DocumentationPage />
+
+      // =========================
+      // PARCS INFORMATIQUES
+      // =========================
+      case "park":
+        return <ParkPage />
 
       // =========================
       // HOME (logique complexe)

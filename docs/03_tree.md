@@ -28,9 +28,11 @@
     ├── src/
     │   ├── main/
     │   │   ├── ipc/
+    │   │   │   ├── attachments.ts          (handlers attachment:* — pièces jointes jpeg/png, fichiers sur disque)
     │   │   │   ├── auth.ts
     │   │   │   ├── dbhandlers.ts
-    │   │   │   └── docs.ts                 (handlers doc:list / doc:add / doc:get — documentation PDF)
+    │   │   │   ├── docs.ts                 (handlers doc:list / doc:add / doc:get / doc:delete — documentation PDF)
+    │   │   │   └── park.ts                 (handlers park:* — parc informatique par franchise)
     │   │   ├── database.ts
     │   │   ├── index.ts
     │   │   └── security.ts        (session main + secureHandle + RBAC — voir 15_security.md)
@@ -49,16 +51,20 @@
     │   │   │   │   ├── MainView.tsx
     │   │   │   │   └── Sidebar.tsx
     │   │   │   ├── services/
+    │   │   │   │   ├── attachment.service.ts    (window.hubstore.attachments.* — pièces jointes)
     │   │   │   │   ├── document.service.ts
     │   │   │   │   ├── franchise.service.ts
     │   │   │   │   ├── intervention.service.ts
+    │   │   │   │   ├── park.service.ts           (window.hubstore.park.* — parc informatique)
     │   │   │   │   ├── site.service.ts
     │   │   │   │   └── user.service.ts
     │   │   │   ├── store/
+    │   │   │   │   ├── attachment.store.ts       (pièces jointes de l'intervention courante, Blob URLs révoquées)
     │   │   │   │   ├── auth.store.ts
     │   │   │   │   ├── document.store.ts
     │   │   │   │   ├── franchise.store.ts
     │   │   │   │   ├── intervention.store.ts
+    │   │   │   │   ├── park.store.ts             (appareils du parc de la franchise sélectionnée)
     │   │   │   │   ├── site.store.ts
     │   │   │   │   ├── theme.store.ts
     │   │   │   │   ├── ui.store.ts
@@ -83,6 +89,7 @@
     │   │   │   │   │   ├── InterventionsPage.tsx
     │   │   │   │   │   ├── LogsPage.tsx
     │   │   │   │   │   ├── ManagePage.tsx
+    │   │   │   │   │   ├── ParkPage.tsx          (« Parcs informatiques » : franchises → canevas + barre d'outils)
     │   │   │   │   │   └── UsersPage.tsx
     │   │   │   │   ├── home/
     │   │   │   │   │   └── HomePage.tsx

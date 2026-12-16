@@ -17,12 +17,19 @@ Toute donnée passe par `window.hubstore` (voir `08_ipc.md`).
   - `MainView.tsx` : zone centrale qui affiche la vue active.
 - `views/` : écrans fonctionnels (auth, create, dashboard, home, intervention, site).
   - `views/dashboard/DocumentationPage.tsx` : fonctionnalité « Documentation » (liste de PDF +
-    visionneuse intégrée), accessible depuis une carte du Dashboard.
+    visionneuse intégrée + suppression), accessible depuis une carte du Dashboard.
+  - `views/dashboard/ParkPage.tsx` : fonctionnalité « Parcs informatiques » (grille des
+    franchises → canevas d'appareils drag & drop par franchise, barre d'outils à droite,
+    fiche appareil en boîte de dialogue), accessible depuis une carte du Dashboard.
+  - `views/dashboard/InterventionPage.tsx` : section pièces jointes (jpeg/png) pour les
+    interventions.
   (L'ancien dossier `pages/`, doublon de première génération, a été supprimé le
   15.12.2026 — voir `14_decisions.md`.)
 - `services/` : couche d'accès aux données. Chaque service encapsule les appels
   `window.hubstore.*` et dépaquette la réponse `IpcResponse` (extraction de `res.data`).
-- `store/` : stores Zustand (voir `16_state_management.md`).
+  Services : `franchise`, `site`, `intervention`, `document`, `attachment`, `park` (+ `user`).
+- `store/` : stores Zustand (voir `16_state_management.md`) : `auth`, `franchise`, `site`,
+  `intervention`, `theme`, `ui`, `document`, `attachment`, `park`.
 - `types/` : types spécifiques au renderer (`database.ts`, `ipc.ts`, `index.ts`).
 - `global.d.ts` : déclare `window.hubstore` typé avec `HubstoreApi` (importé depuis
   `src/shared/ipc.ts` — source unique de vérité).

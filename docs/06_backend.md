@@ -16,11 +16,17 @@ aux données via Prisma.
 | `user:delete` | ADMIN | `dbhandlers.ts` | Suppression ; blocage si dernier ADMIN |
 | `franchise:getAll` | session | `dbhandlers.ts` | Franchises (avec sites inclus) |
 | `franchise:create` | session | `dbhandlers.ts` | Création franchise |
+| `franchise:delete` | ADMIN | `dbhandlers.ts` | Suppression en cascade franchise → sites → interventions (`$transaction`) |
 | `site:getAll` | session | `dbhandlers.ts` | Sites (avec franchise incluse) |
 | `site:create` | session | `dbhandlers.ts` | Création site |
+| `site:delete` | ADMIN | `dbhandlers.ts` | Suppression en cascade site → interventions |
 | `intervention:getAll` | session | `dbhandlers.ts` | Interventions triées par date desc |
 | `intervention:create` | session | `dbhandlers.ts` | Création + numérotation atomique |
 | `intervention:update` | session | `dbhandlers.ts` | Mise à jour / résolution |
+| `intervention:delete` | ADMIN | `dbhandlers.ts` | Suppression simple |
+| `doc:list` / `doc:add` / `doc:get` / `doc:delete` | session | `docs.ts` | Métadonnées PDF + binaires hors base (`userData/docs/doc-{id}.pdf`) |
+| `attachment:list` / `attachment:add` / `attachment:get` / `attachment:delete` | session | `attachments.ts` | Pièces jointes jpeg/png (magic bytes, 10 Mo max, hors base) |
+| `park:list` / `park:create` / `park:update` / `park:delete` | session | `park.ts` | Appareils du parc informatique (⚠️ `park:update` enveloppe `{ id, data }`) |
 
 ## Logique métier notables
 

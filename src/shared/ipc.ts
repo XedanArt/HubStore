@@ -58,6 +58,20 @@ export const CHANNELS = {
   DOC_LIST: "doc:list",
   DOC_ADD: "doc:add",
   DOC_GET: "doc:get",
+  /** Suppression d'une documentation (métadonnées + fichier disque). */
+  DOC_DELETE: "doc:delete",
+
+  /** Pièces jointes d'une intervention (screenshots jpeg/png). */
+  ATTACHMENT_LIST: "attachment:list",
+  ATTACHMENT_ADD: "attachment:add",
+  ATTACHMENT_GET: "attachment:get",
+  ATTACHMENT_DELETE: "attachment:delete",
+
+  /** Parc informatique (schéma type « plan de travail » par franchise). */
+  PARK_LIST: "park:list",
+  PARK_CREATE: "park:create",
+  PARK_UPDATE: "park:update",
+  PARK_DELETE: "park:delete",
 } as const
 
 export type ChannelName = (typeof CHANNELS)[keyof typeof CHANNELS]
@@ -96,6 +110,43 @@ export type AddDocumentPayload = {
   originalName: string
   content: ArrayBuffer
 }
+
+/**
+ * Ajout d'une pièce jointe (screenshot jpeg/png) à une intervention.
+ * `content` est un ArrayBuffer brut (structured clone de l'IPC).
+ */
+export type AddAttachmentPayload = {
+  interventionId: number
+  mime: "image/jpeg" | "image/png"
+  /** Nom original du fichier (informatif ; le disque utilise att-{id}.{ext}). */
+  originalName: string
+  content: ArrayBuffer
+}
+
+/** Création d'un appareil du parc informatique. */
+export type CreateParkDevicePayload = {
+  franchiseId: number
+  type: string
+  label: string
+  brand?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  notes?: string | null
+  x?: number
+  y?: number
+}
+
+/** Mise à jour partielle d'un appareil du parc (position, description…). */
+export type UpdateParkDevicePayload = Partial<{
+  type: string
+  label: string
+  brand: string | null
+  model: string | null
+  serialNumber: string | null
+  notes: string | null
+  x: number
+  y: number
+}>
 
 // ========================
 // ROW TYPES (data returned by DB handlers)
@@ -146,6 +197,28 @@ export type InterventionRow = {
   createdBy?: SessionUser | null
 }
 
+export type AttachmentRow = {
+  id: number
+  mime: string
+  size: number
+  createdAt: string
+  interventionId: number
+}
+
+export type ParkDeviceRow = {
+  id: number
+  type: string
+  label: string
+  brand: string | null
+  model: string | null
+  serialNumber: string | null
+  notes: string | null
+  x: number
+  y: number
+  createdAt: string
+  franchiseId: number
+}
+
 // ========================
 // RENDERER API SHAPE (window.hubstore)
 // ========================
@@ -181,5 +254,22 @@ export type HubstoreApi = {
     addDocument: (data: AddDocumentPayload) => Promise<IpcResponse<DocumentRow>>
     /** Retourne le contenu binaire du PDF (ArrayBuffer) pour affichage dans une iframe. */
     getDocument: (id: number) => Promise<IpcResponse<ArrayBuffer>>
+    /** Suppression d'une documentation (métadonnées + fichier disque). */
+    deleteDocument: (id: number) => Promise<IpcResponse<null>>
+  }
+  attachments: {
+    /** Métadonnées des pièces jointes d'une intervention. */
+    list: (interventionId: number) => Promise<IpcResponse<AttachmentRow[]>>
+    add: (data: AddAttachmentPayload) => Promise<IpcResponse<AttachmentRow>>
+    /** Retourne le contenu binaire de la pièce jointe (ArrayBuffer). */
+    get: (id: number) => Promise<IpcResponse<ArrayBuffer>>
+    delete: (id: number) => Promise<IpcResponse<null>>
+  }
+  park: {
+    /** Appareils du parc d'une franchise (donnée : { id: franchiseId }). */
+    list: (franchiseId: number) => Promise<IpcResponse<ParkDeviceRow[]>>
+    create: (data: CreateParkDevicePayload) => Promise<IpcResponse<ParkDeviceRow>>
+    update: (id: number, data: UpdateParkDevicePayload) => Promise<IpcResponse<ParkDeviceRow>>
+    delete: (id: number) => Promise<IpcResponse<null>>
   }
 }

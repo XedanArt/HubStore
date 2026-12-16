@@ -17,6 +17,11 @@ export default function DashboardPage() {
       description: "Consulter les documents PDF",
       action: () => setPage("docs"),
     },
+    {
+      title: "Parcs informatiques",
+      description: "Schéma du parc par franchise",
+      action: () => setPage("park"),
+    },
   ]
 
   // Cartes réservées aux administrateurs.

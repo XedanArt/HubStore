@@ -18,12 +18,26 @@
   PDF. **Le fichier binaire n'est pas en base** : il est écrit sur disque dans
   `userData/docs/doc-{id}.pdf` (voir `src/main/ipc/docs.ts`). Migration
   `add_document` (15.12.2026).
+- `Attachment` : id, mime (`image/jpeg`/`image/png`), size (octets), createdAt,
+  `interventionId` → Intervention (`onDelete: Cascade`) — métadonnées des pièces jointes
+  d'interventions. **Le binaire n'est pas en base** : fichier
+  `userData/attachments/intervention-{interventionId}/att-{attachmentId}.{ext}`
+  (voir `src/main/ipc/attachments.ts`). Migration
+  `add_attachment_park_device` (16.12.2026).
+- `ParkDevice` : id, type, label, brand?, model?, serialNumber?, notes?, x, y, createdAt,
+  `franchiseId` → Franchise (`onDelete: Cascade`) — un appareil positionné sur le « plan de
+  travail » d'une franchise (vue « Parcs informatiques »). Migration
+  `add_attachment_park_device` (16.12.2026).
 
 ### Relations
 - `Document` n'a aucune relation : entité autonome (pas de clé étrangère).
 - `Franchise 1—N Site` : `onDelete: Cascade` — supprimer une franchise supprime ses sites
   (et donc, en cascade, leurs interventions).
 - `Site 1—N Intervention` : `onDelete: Cascade`.
+- `Intervention 1—N Attachment` : `onDelete: Cascade` — supprimer une intervention retire ses
+  pièces jointes ; le nettoyage du disque est best-effort côté main
+  (`deleteAttachmentFilesForInterventions`).
+- `Franchise 1—N ParkDevice` : `onDelete: Cascade` — supprimer une franchise vide son parc.
 - `User 1—N Intervention` (créateur) : `onDelete: SetNull` — la suppression d'un compte
   conserve l'intervention mais détache le créateur.
 - `role` est une simple chaîne côté schéma (pas d'enum Prisma) — la contrainte ROLE est

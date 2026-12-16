@@ -10,6 +10,7 @@ export type View =
   | "interventions"
   | "logs"
   | "docs"
+  | "park"
 
 interface UIState {
   activeView: View
