@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs"
 import { getPrisma } from "../database.js"
 import { secureHandle, setSession, getSession, clientError } from "../security.js"
+import { recordLog } from "./logs.js"
 import {
   CHANNELS,
   type LoginPayload,
@@ -18,12 +19,26 @@ export function registerAuthHandlers() {
       })
 
       if (!user) {
+        // Journalisation avant de répondre : même message pour l'utilisateur
+        // (pas d'énumération de comptes possible côté UI).
+        recordLog(
+          "AUTH",
+          "LOGIN_FAILED",
+          `Échec de connexion : identifiant « ${String(payload?.username ?? "").slice(0, 100)} » inconnu`,
+          String(payload?.username ?? "").slice(0, 100) || undefined
+        )
         return { success: false, error: "Identifiants incorrects" }
       }
 
       const match = await bcrypt.compare(payload.password, user.password)
 
       if (!match) {
+        recordLog(
+          "AUTH",
+          "LOGIN_FAILED",
+          `Échec de connexion : mot de passe incorrect pour « ${user.username} »`,
+          user.username
+        )
         return { success: false, error: "Identifiants incorrects" }
       }
 
@@ -34,6 +49,7 @@ export function registerAuthHandlers() {
       }
 
       setSession(sessionUser)
+      recordLog("AUTH", "LOGIN", `Connexion réussie (rôle ${sessionUser.role})`, sessionUser.username)
 
       return { success: true, data: sessionUser }
     } catch (error) {
@@ -42,7 +58,10 @@ export function registerAuthHandlers() {
   })
 
   secureHandle(CHANNELS.AUTH_LOGOUT, "public", async () => {
+    // Récupérer l'identité AVANT de vider la session, pour le journal.
+    const previous = getSession()
     setSession(null)
+    recordLog("AUTH", "LOGOUT", "Déconnexion", previous?.username)
     return { success: true, data: null }
   })
 

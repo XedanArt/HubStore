@@ -13,6 +13,8 @@ import {
   type FranchiseRow,
   type HubstoreApi,
   type IpcResponse,
+  type LogFilters,
+  type LogRow,
   type InterventionCreatePayload,
   type InterventionUpdatePayload,
   type InterventionRow,
@@ -136,6 +138,14 @@ const parkApi = {
 }
 
 // ========================
+// LOGS API (journal système, ADMIN)
+// ========================
+const logsApi = {
+  list: (filters?: LogFilters) =>
+    safeInvoke<{ logs: LogRow[]; total: number }>(CHANNELS.LOG_LIST, filters),
+}
+
+// ========================
 // EXPOSE API (typed by the shared contract)
 // ========================
 const api: HubstoreApi = {
@@ -145,6 +155,7 @@ const api: HubstoreApi = {
   docs: docsApi,
   attachments: attachmentsApi,
   park: parkApi,
+  logs: logsApi,
 }
 
 contextBridge.exposeInMainWorld("hubstore", api)

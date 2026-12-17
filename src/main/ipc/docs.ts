@@ -3,6 +3,7 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { getPrisma } from "../database.js"
 import { secureHandle, clientError } from "../security.js"
+import { recordLog, formatFileSize } from "./logs.js"
 import { CHANNELS, type AddDocumentPayload } from "../../shared/ipc.js"
 
 // ========================
@@ -120,6 +121,8 @@ export function registerDocsHandlers() {
         return fail(error)
       }
 
+      recordLog("DOC", "CREATE", `Documentation « ${document.title} » ajoutée (${formatFileSize(document.size)}, fichier ${document.originalName || "sans nom"})`)
+
       return ok(document)
     } catch (error) {
       return fail(error)
@@ -154,7 +157,7 @@ export function registerDocsHandlers() {
 
       const document = await getPrisma().document.findUnique({
         where: { id },
-        select: { id: true },
+        select: { id: true, title: true },
       })
 
       if (!document) {
@@ -168,6 +171,8 @@ export function registerDocsHandlers() {
       // 2. Fichier disque ensuite (best effort : un fichier orphelin est
       //    sans conséquence fonctionnelle).
       await fs.rm(docPath(id), { force: true }).catch(() => {})
+
+      recordLog("DOC", "DELETE", `Documentation « ${document.title} » supprimée`)
 
       return ok(null)
     } catch (error) {

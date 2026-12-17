@@ -122,3 +122,18 @@ model User {
 
   interventions Intervention[]
 }
+
+/// Journal d'activité (Logs système, consultation réservée aux ADMIN).
+/// Alimenté en fire-and-forget côté main : jamais bloquant pour l'action métier.
+model Log {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  /// Catégorie métier : AUTH, USER, ENTREE, PARC, DOC, PIECE.
+  category  String
+  /// Action effectuée (ex. LOGIN, DELETE, RESOLVE…).
+  action    String
+  /// Message descriptif en français (acteur, quoi, contexte).
+  message   String
+  /// Nom de l'utilisateur ayant réalisé l'action (« anonyme » si inconnu).
+  username  String
+}

@@ -79,6 +79,9 @@ export const CHANNELS = {
   PARK_CREATE: "park:create",
   PARK_UPDATE: "park:update",
   PARK_DELETE: "park:delete",
+
+  /** Journal d'activité (Logs système, lecture réservée ADMIN). */
+  LOG_LIST: "log:list",
 } as const
 
 export type ChannelName = (typeof CHANNELS)[keyof typeof CHANNELS]
@@ -171,6 +174,31 @@ export type UpdateParkDevicePayload = Partial<{
 // ========================
 
 export type UserRow = SessionUser
+
+// ========================
+// LOGS SYSTÈME (journal d'activité, ADMIN)
+// ========================
+
+/** Catégorie métier d'un log (sert aussi de filtre dans l'UI). */
+export type LogCategory = "AUTH" | "USER" | "ENTREE" | "PARC" | "DOC" | "PIECE"
+
+/** Une entrée du journal d'activité. */
+export type LogRow = {
+  id: number
+  createdAt: string
+  category: LogCategory
+  action: string
+  message: string
+  username: string
+}
+
+/** Filtres de consultation du journal. */
+export type LogFilters = {
+  category?: LogCategory
+  search?: string
+  take?: number
+  skip?: number
+}
 
 export type FranchiseRow = {
   id: number
@@ -304,5 +332,9 @@ export type HubstoreApi = {
     create: (data: CreateParkDevicePayload) => Promise<IpcResponse<ParkDeviceRow>>
     update: (id: number, data: UpdateParkDevicePayload) => Promise<IpcResponse<ParkDeviceRow>>
     delete: (id: number) => Promise<IpcResponse<null>>
+  }
+  logs: {
+    /** Journal d'activité (ADMIN) : filtres catégorie/recherche + pagination. */
+    list: (filters?: LogFilters) => Promise<IpcResponse<{ logs: LogRow[]; total: number }>>
   }
 }

@@ -1,5 +1,6 @@
 import { getPrisma } from "../database.js"
 import { secureHandle, clientError } from "../security.js"
+import { recordLog } from "./logs.js"
 import {
   CHANNELS,
   type CreateParkConfigPayload,
@@ -165,7 +166,7 @@ export function registerParkHandlers() {
       // La franchise doit exister (la cascade s'occupe de la suppression).
       const franchise = await getPrisma().franchise.findUnique({
         where: { id: franchiseId },
-        select: { id: true },
+        select: { id: true, name: true },
       })
 
       if (!franchise) {
@@ -175,6 +176,9 @@ export function registerParkHandlers() {
       const config = await getPrisma().parkConfig.create({
         data: { name, franchiseId },
       })
+
+      recordLog("PARC", "CREATE", `Configuration de parc « ${name} » créée pour la franchise « ${franchise.name} »`)
+
       return ok(config)
     } catch (error) {
       return fail(error)
@@ -195,7 +199,7 @@ export function registerParkHandlers() {
 
       const config = await getPrisma().parkConfig.findUnique({
         where: { id },
-        select: { id: true },
+        select: { id: true, name: true, franchise: { select: { name: true } } },
       })
 
       if (!config) {
@@ -206,6 +210,13 @@ export function registerParkHandlers() {
         where: { id },
         data: { name },
       })
+
+      recordLog(
+        "PARC",
+        "UPDATE",
+        `Configuration de parc renommée : « ${config.name} » → « ${name} » (franchise « ${config.franchise?.name ?? "?"} »)`
+      )
+
       return ok(updated)
     } catch (error) {
       return fail(error)
@@ -221,7 +232,7 @@ export function registerParkHandlers() {
 
       const config = await getPrisma().parkConfig.findUnique({
         where: { id },
-        select: { id: true },
+        select: { id: true, name: true, franchise: { select: { name: true } }, _count: { select: { devices: true } } },
       })
 
       if (!config) {
@@ -232,6 +243,13 @@ export function registerParkHandlers() {
         getPrisma().parkDevice.deleteMany({ where: { configId: id } }),
         getPrisma().parkConfig.delete({ where: { id } }),
       ])
+
+      recordLog(
+        "PARC",
+        "DELETE",
+        `Configuration de parc « ${config.name} » supprimée pour la franchise « ${config.franchise?.name ?? "?"} » (${config._count.devices} appareil(s) en cascade)`
+      )
+
       return ok(null)
     } catch (error) {
       return fail(error)
@@ -272,7 +290,7 @@ export function registerParkHandlers() {
       // La configuration doit exister (la cascade s'occupe de la suppression).
       const config = await getPrisma().parkConfig.findUnique({
         where: { id: data.configId },
-        select: { id: true },
+        select: { id: true, name: true, franchise: { select: { name: true } } },
       })
 
       if (!config) {
@@ -280,6 +298,13 @@ export function registerParkHandlers() {
       }
 
       const device = await getPrisma().parkDevice.create({ data })
+
+      recordLog(
+        "PARC",
+        "CREATE",
+        `Appareil « ${data.label} » (${data.type}) ajouté à la configuration « ${config.name} » (franchise « ${config.franchise?.name ?? "?"} »)`
+      )
+
       return ok(device)
     } catch (error) {
       return fail(error)
@@ -319,7 +344,7 @@ export function registerParkHandlers() {
 
       const device = await getPrisma().parkDevice.findUnique({
         where: { id },
-        select: { id: true },
+        select: { id: true, type: true, label: true, config: { select: { name: true, franchise: { select: { name: true } } } } },
       })
 
       if (!device) {
@@ -327,6 +352,13 @@ export function registerParkHandlers() {
       }
 
       await getPrisma().parkDevice.delete({ where: { id } })
+
+      recordLog(
+        "PARC",
+        "DELETE",
+        `Appareil « ${device.label} » (${device.type}) supprimé de la configuration « ${device.config?.name ?? "?"} » (franchise « ${device.config?.franchise?.name ?? "?"} »)`
+      )
+
       return ok(null)
     } catch (error) {
       return fail(error)

@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs"
 import { getPrisma } from "../database.js"
 import { secureHandle, clientError } from "../security.js"
 import { deleteAttachmentFilesForInterventions } from "./attachments.js"
+import { recordLog } from "./logs.js"
 import {
   CHANNELS,
   type CreateUserPayload,
@@ -62,6 +63,8 @@ export function registerDbHandlers() {
         select: { id: true, username: true, role: true },
       })
 
+      recordLog("USER", "CREATE", `Utilisateur « ${user.username} » créé (rôle ${user.role})`)
+
       return ok(user)
     } catch (error) {
       return fail(error)
@@ -92,6 +95,8 @@ export function registerDbHandlers() {
         where: { id },
       })
 
+      recordLog("USER", "DELETE", `Utilisateur « ${user.username} » supprimé (rôle ${user.role})`)
+
       return ok(null)
     } catch (error) {
       return fail(error)
@@ -118,6 +123,9 @@ export function registerDbHandlers() {
       const data = await getPrisma().franchise.create({
         data: payload,
       })
+
+      recordLog("ENTREE", "CREATE", `Franchise « ${data.name} » créée (code ${data.code})`)
+
       return ok(data)
     } catch (error) {
       return fail(error)
@@ -142,6 +150,13 @@ export function registerDbHandlers() {
   secureHandle(CHANNELS.SITE_CREATE, "session", async (_event, data: CreateSitePayload) => {
     try {
       const site = await getPrisma().site.create({ data })
+
+      const franchise = await getPrisma().franchise.findUnique({
+        where: { id: data.franchiseId },
+        select: { name: true },
+      })
+      recordLog("ENTREE", "CREATE", `Site « ${site.name} » créé (franchise ${franchise?.name ?? "?"})`)
+
       return ok(site)
     } catch (error) {
       return fail(error)
@@ -218,6 +233,12 @@ export function registerDbHandlers() {
         })
       })
 
+      recordLog(
+        "ENTREE",
+        "CREATE",
+        `Intervention ${intervention.ticketCode} créée (« ${intervention.title} », site ${site.name})`
+      )
+
       return ok(intervention)
     } catch (error) {
       console.error("CREATE INTERVENTION ERROR:", error)
@@ -229,10 +250,23 @@ export function registerDbHandlers() {
     try {
       const { id, data } = payload
 
+      // Fetch AVANT l'update : permet de distinguer une résolution
+      // (resolvedAt null → valeur) d'une simple mise à jour.
+      const before = await getPrisma().intervention.findUnique({
+        where: { id },
+        select: { id: true, resolvedAt: true, ticketCode: true, title: true },
+      })
+
       const updated = await getPrisma().intervention.update({
         where: { id },
         data,
       })
+
+      if (before && !before.resolvedAt && updated.resolvedAt) {
+        recordLog("ENTREE", "RESOLVE", `Intervention ${updated.ticketCode} résolue (« ${updated.title} »)`)
+      } else if (before) {
+        recordLog("ENTREE", "UPDATE", `Intervention ${updated.ticketCode} mise à jour (« ${updated.title} »)`)
+      }
 
       return ok(updated)
     } catch (error) {
@@ -264,6 +298,12 @@ export function registerDbHandlers() {
         })
         .then((rows) => rows.map((r) => r.id))
 
+      // Noms pour le journal (avant suppression).
+      const franchise = await getPrisma().franchise.findUnique({
+        where: { id },
+        select: { name: true, code: true },
+      })
+
       await getPrisma().$transaction(async (tx) => {
         const sites = await tx.site.findMany({
           where: { franchiseId: id },
@@ -288,6 +328,12 @@ export function registerDbHandlers() {
 
       await deleteAttachmentFilesForInterventions(impactedInterventionIds)
 
+      recordLog(
+        "ENTREE",
+        "DELETE",
+        `Franchise « ${franchise?.name ?? "?"} » supprimée (${impactedInterventionIds.length} interventions en cascade)`
+      )
+
       return ok(null)
     } catch (error) {
       return fail(error)
@@ -304,12 +350,24 @@ export function registerDbHandlers() {
         .findMany({ where: { siteId: id }, select: { id: true } })
         .then((rows) => rows.map((r) => r.id))
 
+      // Nom + franchise pour le journal (avant suppression).
+      const site = await getPrisma().site.findUnique({
+        where: { id },
+        select: { name: true, franchise: { select: { name: true } } },
+      })
+
       await getPrisma().$transaction(async (tx) => {
         await tx.intervention.deleteMany({ where: { siteId: id } })
         await tx.site.delete({ where: { id } })
       })
 
       await deleteAttachmentFilesForInterventions(impactedInterventionIds)
+
+      recordLog(
+        "ENTREE",
+        "DELETE",
+        `Site « ${site?.name ?? "?"} » supprimé (franchise ${site?.franchise.name ?? "?"}, ${impactedInterventionIds.length} interventions en cascade)`
+      )
 
       return ok(null)
     } catch (error) {
@@ -323,9 +381,17 @@ export function registerDbHandlers() {
         return fail("Identifiant d'intervention invalide")
       }
 
+      // Ticket + titre pour le journal (avant suppression).
+      const intervention = await getPrisma().intervention.findUnique({
+        where: { id },
+        select: { id: true, ticketCode: true, title: true },
+      })
+
       await getPrisma().intervention.delete({ where: { id } })
 
       await deleteAttachmentFilesForInterventions([id])
+
+      recordLog("ENTREE", "DELETE", `Intervention ${intervention?.ticketCode ?? "?"} supprimée (« ${intervention?.title ?? "?"} »)`)
 
       return ok(null)
     } catch (error) {

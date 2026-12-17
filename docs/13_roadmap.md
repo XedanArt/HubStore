@@ -12,7 +12,7 @@ cette liste ailleurs, la mettre à jour ici.
 - Parcs informatiques : canevas d'appareils par franchise (vue « Configuration du parc »).
 - Accès à la vue Dashboard : cartes « Interventions », « Documentation » et « Parcs
   informatiques » pour tous ; cartes ADMIN « Gérer les utilisateurs », « Gestion des entrées »
-  (suppressions en cascade) et « Logs » (vue stub, contenu à venir).
+  (suppressions en cascade) et « Logs » (journal système filtrable, 17.12.2026).
 - Boutons dans le Header : Accueil, Actualisation, thème clair/sombre.
 - Bouton « ← Retour » unifié vers le Dashboard sur toutes les vues du dashboard
   (composant partagé `src/renderer/src/components/BackToDashboard.tsx`, 17.12.2026).
@@ -20,6 +20,11 @@ cette liste ailleurs, la mettre à jour ici.
 ## État des principaux items (au 17.12.2026)
 
 ### Fait ✅
+- **Logs système (17.12.2026)** : journal d'activité réel — modèle Prisma `Log` +
+  migration, `recordLog` fire-and-forget instrumentant auth (login/logout), utilisateurs,
+  entrées (franchise/site/intervention, résolution), documentation, pièces jointes et
+  parcs informatiques. Vue « Logs » (ADMIN) : chips de catégories FR, recherche,
+  pagination 50/page, dates fr-FR. Pas de purge (à envisager plus tard).
 - **Navigation dashboard (17.12.2026)** : bouton « ← Retour » (composant partagé
   `BackToDashboard`) sur toutes les vues du dashboard — utilisateurs, gestion des
   entrées, logs, interventions, documentation, parcs informatiques.
@@ -31,7 +36,8 @@ cette liste ailleurs, la mettre à jour ici.
 - **Transactions** : numérotation des tickets dans `$transaction`.
 - **Dashboard ADMIN (15.12.2026)** : création/suppression d'utilisateurs (`UsersPage`),
   « Gestion des entrées » avec suppressions en cascade franchise → sites → interventions
-  (transactions Prisma côté main, canaux ADMIN) ; carte « Logs » branchée sur la vue stub.
+  (transactions Prisma côté main, canaux ADMIN) ; carte « Logs » branchée sur la vue
+  stub → remplacée par la vraie vue le 17.12.2026.
 - **Documentation (PDF)** : bouton dans le Dashboard → liste des documents, ajout de PDF,
   suppression, visionneuse intégrée (partiel : la roadmap prévoyait un bloc dans la Sidebar).
 - **Pièces jointes interventions (16.12.2026)** : jpeg/png uniquement, validées par magic

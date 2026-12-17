@@ -6,6 +6,7 @@ import { registerAuthHandlers } from "./ipc/auth.js"
 import { registerDocsHandlers } from "./ipc/docs.js"
 import { registerAttachmentHandlers } from "./ipc/attachments.js"
 import { registerParkHandlers } from "./ipc/park.js"
+import { registerLogHandlers } from "./ipc/logs.js"
 import { initDatabase } from "./database.js"
 
 const __filename = fileURLToPath(import.meta.url)
@@ -71,6 +72,7 @@ async function bootstrap() {
   registerDocsHandlers()
   registerAttachmentHandlers()
   registerParkHandlers()
+  registerLogHandlers()
 
   createWindow()
 

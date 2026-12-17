@@ -3,6 +3,7 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { getPrisma } from "../database.js"
 import { secureHandle, clientError } from "../security.js"
+import { recordLog, formatFileSize } from "./logs.js"
 import { CHANNELS, type AddAttachmentPayload } from "../../shared/ipc.js"
 
 // ========================
@@ -158,7 +159,7 @@ export function registerAttachmentHandlers() {
       // L'intervention doit exister (la cascade s'occupe du reste).
       const intervention = await getPrisma().intervention.findUnique({
         where: { id: interventionId },
-        select: { id: true },
+        select: { id: true, ticketCode: true },
       })
 
       if (!intervention) {
@@ -184,6 +185,12 @@ export function registerAttachmentHandlers() {
         await getPrisma().attachment.delete({ where: { id: attachment.id } }).catch(() => {})
         return fail(error)
       }
+
+      recordLog(
+        "PIECE",
+        "CREATE",
+        `Pièce jointe ajoutée à l'intervention ${intervention?.ticketCode ?? "?"} (${mime === "image/png" ? "PNG" : "JPEG"}, ${formatFileSize(attachment.size)}, fichier ${originalName || "sans nom"})`
+      )
 
       return ok(attachment)
     } catch (error) {
@@ -232,6 +239,8 @@ export function registerAttachmentHandlers() {
 
       await getPrisma().attachment.delete({ where: { id } })
       await fs.rm(attachmentPath(attachment.interventionId, attachment.id, attachment.mime), { force: true }).catch(() => {})
+
+      recordLog("PIECE", "DELETE", `Pièce jointe supprimée de l'intervention #${attachment.interventionId} (${attachment.mime === "image/png" ? "PNG" : "JPEG"})`)
 
       return ok(null)
     } catch (error) {
