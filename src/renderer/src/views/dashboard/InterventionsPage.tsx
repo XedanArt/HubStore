@@ -1,3 +1,5 @@
+import BackToDashboard from "../../components/BackToDashboard"
+
 export default function InterventionsPage() {
   return (
     <div
@@ -9,9 +11,12 @@ export default function InterventionsPage() {
         [html.theme-dark_&]:backdrop-blur-none
       "
     >
-      <h1 className="text-2xl font-semibold mb-4">
-        Gestion des interventions
-      </h1>
+      <div className="flex items-center gap-4 mb-4">
+        <BackToDashboard />
+        <h1 className="text-2xl font-semibold">
+          Gestion des interventions
+        </h1>
+      </div>
 
       <p className="text-text-secondary mb-4">
         Modifier, supprimer ou changer l’état des interventions.

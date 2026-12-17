@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useDocumentStore } from "../../store/document.store"
+import BackToDashboard from "../../components/BackToDashboard"
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} o`
@@ -106,13 +107,16 @@ export default function DocumentationPage() {
 
       {/* HEADER */}
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">
-            Documentation
-          </h1>
-          <p className="text-text-secondary">
-            Consulter les documents PDF
-          </p>
+        <div className="flex items-center gap-4">
+          <BackToDashboard />
+          <div>
+            <h1 className="text-2xl font-semibold">
+              Documentation
+            </h1>
+            <p className="text-text-secondary">
+              Consulter les documents PDF
+            </p>
+          </div>
         </div>
 
         <button

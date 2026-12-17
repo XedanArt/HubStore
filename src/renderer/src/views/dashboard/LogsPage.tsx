@@ -1,3 +1,5 @@
+import BackToDashboard from "../../components/BackToDashboard"
+
 export default function LogsPage() {
   return (
     <div
@@ -9,9 +11,12 @@ export default function LogsPage() {
         [html.theme-dark_&]:backdrop-blur-none
       "
     >
-      <h1 className="text-2xl font-semibold mb-4">
-        Logs système
-      </h1>
+      <div className="flex items-center gap-4 mb-4">
+        <BackToDashboard />
+        <h1 className="text-2xl font-semibold">
+          Logs système
+        </h1>
+      </div>
 
       <p className="text-text-secondary mb-4">
         Affichage des journaux d’activité.

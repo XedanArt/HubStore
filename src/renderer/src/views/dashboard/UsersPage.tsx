@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import type { Role } from "../../../../shared/ipc"
 import { useAuthStore } from "../../store/auth.store"
 import { useUserStore } from "../../store/user.store"
+import BackToDashboard from "../../components/BackToDashboard"
 
 export default function UsersPage() {
   const { users, loadUsers, createUser, deleteUser } = useUserStore()
@@ -60,13 +61,16 @@ export default function UsersPage() {
     <div className="space-y-6">
 
       {/* HEADER */}
-      <div>
-        <h1 className="text-2xl font-semibold">
-          Gérer les utilisateurs
-        </h1>
-        <p className="text-text-secondary">
-          Créer ou supprimer des comptes utilisateurs (réservé aux administrateurs)
-        </p>
+      <div className="flex items-center gap-4">
+        <BackToDashboard />
+        <div>
+          <h1 className="text-2xl font-semibold">
+            Gérer les utilisateurs
+          </h1>
+          <p className="text-text-secondary">
+            Créer ou supprimer des comptes utilisateurs (réservé aux administrateurs)
+          </p>
+        </div>
       </div>
 
       {/* ERREUR */}

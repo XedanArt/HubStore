@@ -3,7 +3,7 @@
 La source de vérité des priorités produit est `docs/changelogs/roadmap.md` : **ne pas dupliquer**
 cette liste ici, la mettre à jour à sa source.
 
-## Fonctionnalités présentes (au 16.12.2026)
+## Fonctionnalités présentes (au 17.12.2026)
 - Se connecter (authentification, RBAC ADMIN/USER).
 - Créer des entrées : Franchise, Site, Intervention.
 - Résoudre des interventions laissées en attente.
@@ -14,10 +14,15 @@ cette liste ici, la mettre à jour à sa source.
   informatiques » pour tous ; cartes ADMIN « Gérer les utilisateurs », « Gestion des entrées »
   (suppressions en cascade) et « Logs » (vue stub, contenu à venir).
 - Boutons dans le Header : Accueil, Actualisation, thème clair/sombre.
+- Bouton « ← Retour » unifié vers le Dashboard sur toutes les vues du dashboard
+  (composant partagé `src/renderer/src/components/BackToDashboard.tsx`, 17.12.2026).
 
-## État des principaux items (au 16.12.2026)
+## État des principaux items (au 17.12.2026)
 
 ### Fait ✅
+- **Navigation dashboard (17.12.2026)** : bouton « ← Retour » (composant partagé
+  `BackToDashboard`) sur toutes les vues du dashboard — utilisateurs, gestion des
+  entrées, logs, interventions, documentation, parcs informatiques.
 - **Auth / RBAC** : login bcrypt, sessions en mémoire, `user:*` réservé ADMIN,
   verrou « dernier ADMIN non supprimable » (batch sécurité P0 du 15.12.2026).
 - **Contrat IPC typé** : `src/shared/ipc.ts` comme source unique de vérité.

@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { useFranchiseStore } from "../../store/franchise.store"
 import type { Franchise } from "../../store/franchise.store"
+import BackToDashboard from "../../components/BackToDashboard"
 import { useParkStore } from "../../store/park.store"
 import type { ParkConfigRow, ParkDeviceRow } from "../../../../shared/ipc"
 
@@ -134,14 +135,17 @@ export default function ParkPage() {
   if (!selected) {
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-semibold">
-            Parcs informatiques
-          </h1>
-          <p className="text-text-secondary">
-            Par franchise : voici vos besoins techniques et comment les parcs
-            informatiques sont construits.
-          </p>
+        <div className="flex items-center gap-4">
+          <BackToDashboard />
+          <div>
+            <h1 className="text-2xl font-semibold">
+              Parcs informatiques
+            </h1>
+            <p className="text-text-secondary">
+              Par franchise : voici vos besoins techniques et comment les parcs
+              informatiques sont construits.
+            </p>
+          </div>
         </div>
 
         {franchises.length === 0 ? (

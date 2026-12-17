@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useFranchiseStore } from "../../store/franchise.store"
 import { useInterventionStore } from "../../store/intervention.store"
 import { useSiteStore } from "../../store/site.store"
+import BackToDashboard from "../../components/BackToDashboard"
 
 export default function ManagePage() {
   const { franchises, loadFranchises, deleteFranchise } = useFranchiseStore()
@@ -38,14 +39,17 @@ export default function ManagePage() {
     <div className="space-y-6">
 
       {/* HEADER */}
-      <div>
-        <h1 className="text-2xl font-semibold">
-          Gestion des entrées
-        </h1>
-        <p className="text-text-secondary">
-          Supprimer des franchises, sites ou interventions (réservé aux
-          administrateurs)
-        </p>
+      <div className="flex items-center gap-4">
+        <BackToDashboard />
+        <div>
+          <h1 className="text-2xl font-semibold">
+            Gestion des entrées
+          </h1>
+          <p className="text-text-secondary">
+            Supprimer des franchises, sites ou interventions (réservé aux
+            administrateurs)
+          </p>
+        </div>
       </div>
 
       {/* ERREUR */}
