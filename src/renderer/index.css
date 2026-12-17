@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Tailwind v4 n'auto-charge pas les configs JS : cette directive est obligatoire pour
+   que theme.extend.colors / boxShadow de tailwind.config.cjs soient pris en compte
+   (bg-surface-base, border-border-base, text-text-secondary, shadow-glow, ...). */
+@config "./tailwind.config.cjs";
+
 /* =========================
    THEME LIGHT
 ========================= */
