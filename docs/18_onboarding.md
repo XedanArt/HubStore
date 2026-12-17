@@ -81,7 +81,7 @@ npm run dev          # builds init + watches + Electron (voir 11_dev_commands.md
 ## 6. Où consigner ce que je fais
 - **Décision technique** → section ADR dans `14_decisions.md` (date, contexte, décision, conséquences).
 - **Changelog daté** → `docs/changelogs/JJ.MM.AAAA.md` (format : titre `# Changelog — <thème>`, sections `## <fichier>` avec « Problème / Résolution » — voir les fichiers existants comme modèle).
-- **Nouvelle priorité produit** → `docs/changelogs/roadmap.md`.
+- **Nouvelle priorité produit** → `docs/13_roadmap.md`.
 - **Arborescence modifiée** → mettre à jour `03_tree.md`.
 
 ## 7. Vérifications avant de committer

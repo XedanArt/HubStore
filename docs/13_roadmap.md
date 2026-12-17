@@ -1,7 +1,7 @@
 # 13 — Roadmap
 
-La source de vérité des priorités produit est `docs/changelogs/roadmap.md` : **ne pas dupliquer**
-cette liste ici, la mettre à jour à sa source.
+Ce fichier est la source de vérité des priorités produit : **ne pas dupliquer**
+cette liste ailleurs, la mettre à jour ici.
 
 ## Fonctionnalités présentes (au 17.12.2026)
 - Se connecter (authentification, RBAC ADMIN/USER).
@@ -56,6 +56,6 @@ cette liste ici, la mettre à jour à sa source.
 - Packaging binaire (premier test `electron-builder` complet — voir `10_build_and_release.md`).
 
 ## Comment contribuer
-Tout élément ajouté à la roadmap doit être répercuté dans `docs/changelogs/roadmap.md`
+Tout élément ajouté à la roadmap doit être répercuté dans `docs/13_roadmap.md`
 (date + statut), et un changelog daté créé dans `docs/changelogs/` au moment où un item
 passe à l'état « fait ».
