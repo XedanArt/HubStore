@@ -44,8 +44,17 @@ function typeLabel(type: string): string {
   return DEVICE_TYPES.find(t => t.type === type)?.label ?? type
 }
 
-const DEVICE_WIDTH = 120
-const DEVICE_HEIGHT = 64
+/** Côté d'une cellule de la grille (px) — unité d'accrochage des appareils. */
+const GRID = 32
+const DEVICE_WIDTH = 4 * GRID // 128 px : occupe exactement 4 cellules de grille
+const DEVICE_HEIGHT = 2 * GRID // 64 px : occupe exactement 2 cellules de grille
+
+/** Accroche une coordonnée au point d'ancrage de grille le plus proche. */
+const snapToGrid = (value: number): number => Math.round(value / GRID) * GRID
+
+/** Maintient une coordonnée accrochée dans le canevas, sans quitter la grille. */
+const clampToCanvas = (value: number, canvasSize: number, deviceSize: number): number =>
+  Math.max(0, Math.min(value, Math.floor(Math.max(canvasSize - deviceSize, 0) / GRID) * GRID))
 
 export default function ParkPage() {
   const { franchises, loadFranchises } = useFranchiseStore()
@@ -377,9 +386,9 @@ export default function ParkPage() {
   // ÉTAPE 3 — CONFIGURATION DU PARC (canevas)
   // =========================
   const handleAddDevice = async (type: string, label: string) => {
-    // Position en cascade pour ne pas superposer les appareils.
-    const x = 24 + (devices.length % 6) * 32
-    const y = 24 + Math.floor(devices.length / 6) * 32
+    // Position en cascade (sur les points d'ancrage) pour ne pas superposer les appareils.
+    const x = GRID + (devices.length % 6) * GRID
+    const y = GRID + Math.floor(devices.length / 6) * GRID
 
     pendingNewType.current = type
     await addDevice({ configId: activeConfig.id, type, label, x, y })
@@ -396,14 +405,9 @@ export default function ParkPage() {
 
     const onMove = (ev: MouseEvent) => {
       moved = true
-      const nx = Math.min(
-        Math.max(device.x + ev.clientX - startX, 0),
-        Math.max(rect.width - DEVICE_WIDTH, 0),
-      )
-      const ny = Math.min(
-        Math.max(device.y + ev.clientY - startY, 0),
-        Math.max(rect.height - DEVICE_HEIGHT, 0),
-      )
+      // Accrochage aux points d'ancrage de la grille pendant le glisser.
+      const nx = clampToCanvas(snapToGrid(device.x + ev.clientX - startX), rect.width, DEVICE_WIDTH)
+      const ny = clampToCanvas(snapToGrid(device.y + ev.clientY - startY), rect.height, DEVICE_HEIGHT)
       setDragOffset({ id: device.id, x: nx - device.x, y: ny - device.y })
     }
 
@@ -413,15 +417,9 @@ export default function ParkPage() {
       setDragOffset(null)
 
       if (moved) {
-        // Persistance de la position finale.
-        const nx = Math.min(
-          Math.max(device.x + ev.clientX - startX, 0),
-          Math.max(rect.width - DEVICE_WIDTH, 0),
-        )
-        const ny = Math.min(
-          Math.max(device.y + ev.clientY - startY, 0),
-          Math.max(rect.height - DEVICE_HEIGHT, 0),
-        )
+        // Persistance de la position finale (accrochée à la grille).
+        const nx = clampToCanvas(snapToGrid(device.x + ev.clientX - startX), rect.width, DEVICE_WIDTH)
+        const ny = clampToCanvas(snapToGrid(device.y + ev.clientY - startY), rect.height, DEVICE_HEIGHT)
         void updateDevice(device.id, { x: nx, y: ny })
       } else {
         // Simple clic → boîte de dialogue de description.
@@ -461,8 +459,8 @@ export default function ParkPage() {
             Configuration du parc — {activeConfig.name}
           </h1>
           <p className="text-text-secondary">
-            Franchise {selected.name} · glissez les appareils sur le plan ;
-            cliquez dessus pour les décrire.
+            Franchise {selected.name} · glissez les appareils — ils s'accrochent
+            aux points d'ancrage de la grille ; cliquez dessus pour les décrire.
           </p>
         </div>
       </div>
@@ -513,7 +511,7 @@ export default function ParkPage() {
               <div
                 key={device.id}
                 onMouseDown={event => startDrag(event, device)}
-                className="
+                className={`
                   absolute flex flex-col items-center justify-center gap-1
                   p-2 rounded-lg text-center select-none
 
@@ -525,15 +523,20 @@ export default function ParkPage() {
 
                   transition
                   cursor-move
-                "
+                `}
                 style={{
                   left: x,
                   top: y,
                   width: DEVICE_WIDTH,
                   height: DEVICE_HEIGHT,
                   zIndex: isDragging ? 10 : 1,
+                  ...(isDragging && {
+                    outline: "2px solid var(--accent-primary)",
+                    boxShadow:
+                      "0 0 0 4px color-mix(in srgb, var(--accent-primary) 25%, transparent)",
+                  }),
                 }}
-                title="Cliquer pour décrire · glisser pour déplacer"
+                title="Cliquer pour décrire · glisser (accrochage à la grille)"
               >
                 <span className="text-xs font-semibold leading-tight">
                   {device.label}
