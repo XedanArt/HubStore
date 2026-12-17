@@ -11,9 +11,13 @@ Objectif : être autonome en une journée. Chaque section renvoie au doc de dét
 ```bash
 git clone <repo> && cd HubStore
 npm install          # le postinstall lance prisma generate automatiquement
+npx prisma migrate deploy   # crée prisma/dev.db et applique toutes les migrations
+npm run create-admin        # crée le compte ADMIN initial
 npm run dev          # builds init + watches + Electron (voir 11_dev_commands.md)
 ```
-- Connexion : un compte ADMIN peut être (ré)créé via `npm run create-admin`.
+- `prisma/dev.db` n'est **plus versionné** (gitignoré depuis le 17.12.2026) : il est
+  recréé par `npx prisma migrate deploy` (les migrations SQL sont versionnées).
+- Connexion : un compte ADMIN doit être créé via `npm run create-admin`.
 - La base de dev est `prisma/dev.db` (SQLite, voir `07_database.md`).
 - Vérification avant toute modif : `npx tsc --noEmit` doit être **100 % propre**.
 
@@ -28,10 +32,11 @@ npm run dev          # builds init + watches + Electron (voir 11_dev_commands.md
 | `src/main/ipc/dbhandlers.ts` | Tous les handlers métier (user/franchise/site/intervention) | `06_backend.md` |
 | `src/main/ipc/docs.ts` | Handlers documentation PDF (`doc:list` / `doc:add` / `doc:get`) | `08_ipc.md` |
 | `src/main/ipc/auth.ts` | Login / logout / session | `06_backend.md` |
+| `src/main/ipc/logs.ts` | Journal d'activité : `recordLog` + handler `log:list` (ADMIN) | `08_ipc.md` |
 | `src/shared/ipc.ts` | **Contrat IPC : source unique de vérité** | `08_ipc.md` |
 | `src/preload/preload.ts` | Pont typé `window.hubstore` | `08_ipc.md` |
 | `src/renderer/src/` | App React (views/, layout/, store/, services/) | `04_renderer.md`, `16_state_management.md` |
-| `prisma/schema.prisma` | Schéma de la base (5 modèles) | `07_database.md` |
+| `prisma/schema.prisma` | Schéma de la base (9 modèles : User, Franchise, Site, Intervention, Attachment, ParkConfig, ParkDevice, Document, Log) | `07_database.md` |
 | `scripts/` | Builds esbuild, seed, create-admin | `10_build_and_release.md` |
 | `docs/` | Cette documentation + `changelogs/` | — |
 | `dist/`, `release/` | Artefacts générés — jamais édités, ignorés par git | `10` |

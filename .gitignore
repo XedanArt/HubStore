@@ -23,6 +23,9 @@ build/
 # Prisma
 .prisma/
 dev.db-journal
+# Base de données locale de développement — jamais versionnée (contient hachages
+# bcrypt et données réelles ; recréée par `npx prisma migrate deploy` / seed)
+prisma/dev.db
 
 # Electron binaries
 *.asar
