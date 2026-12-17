@@ -21,7 +21,8 @@ Toute donnée passe par `window.hubstore` (voir `08_ipc.md`).
   - `views/dashboard/ParkPage.tsx` : fonctionnalité « Parcs informatiques » en trois
     étapes (grille des franchises → liste des configurations de parc nommées de la
     franchise, avec création/renommage/suppression → canevas d'appareils drag & drop
-    par configuration, barre d'outils à droite, fiche appareil en boîte de dialogue),
+    par configuration (accrochage des appareils aux points d'ancrage d'une grille de
+    32 px, 17.12.2026), barre d'outils à droite, fiche appareil en boîte de dialogue),
     accessible depuis une carte du Dashboard.
   - `views/dashboard/InterventionPage.tsx` : section pièces jointes (jpeg/png) pour les
     interventions.
@@ -39,8 +40,11 @@ Toute donnée passe par `window.hubstore` (voir `08_ipc.md`).
 ## Configuration
 - `vite.config.ts` : alias `@/` → `src/`, port 5173 strict (`strictPort: true`), build vers
   `dist/renderer/`, `base: "./"` (obligatoire pour le chargement en `file://` en production).
-- `tailwind.config.cjs` + `postcss.config.cjs` : TailwindCSS 4 via PostCSS.
-- `index.css` : directives Tailwind + styles globaux.
+- `tailwind.config.cjs` + `postcss.config.cjs` : TailwindCSS 4 via PostCSS. La config
+  JS n'est PAS autochargée en v4 : c'est `@config "./tailwind.config.cjs";` dans
+  `index.css` qui l'active (sinon les couleurs custom ne sont pas générées).
+- `index.css` : directives Tailwind (`@import "tailwindcss"`, `@config`) + variables de
+  thème (`html.theme-light` / `html.theme-dark`) + classes de composant.
 
 ## Règles à respecter
 1. Ne jamais appeler `ipcRenderer` directement depuis le renderer : toujours passer par un

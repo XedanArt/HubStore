@@ -18,6 +18,9 @@
 
 ### `src/renderer/tailwind.config.cjs` + `postcss.config.cjs`
 TailwindCSS 4 branché via PostCSS (`@tailwindcss/postcss`).
+⚠️ Tailwind v4 n'auto-charge pas la config JS : `src/renderer/index.css` contient
+`@config "./tailwind.config.cjs";` — sans cette directive, les couleurs custom
+(`bg-surface-base`, `text-text-secondary`, `shadow-glow`, …) ne sont pas générées.
 
 ### `package.json`
 - `"type": "module"`, `main: dist/main.js` (point d'entrée Electron).

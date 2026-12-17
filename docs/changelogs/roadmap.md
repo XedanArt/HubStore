@@ -29,6 +29,8 @@ SITES :
   fiche appareil (ParkPage en 3 étapes). Le plan « Par Franchise » remplace le plan « par site ».
   Affinement du 16.12.2026 (2e lot) : une franchise peut posséder plusieurs configurations
   nommées (modèle ParkConfig, CRUD complet).
+  Affinement du 17.12.2026 : les appareils du canevas s'accrochent aux points d'ancrage
+  d'une grille de 32 px (drag & drop + placement initial alignés sur la grille).
 
 ///////////////////////////////////////
 ///////////////////////////////////////
